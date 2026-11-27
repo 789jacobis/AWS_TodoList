@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2100" height="1370" viewBox="0 0 2100 1370" role="img">
+<title>03 CI CD 與 IAM 權限</title><desc>PR 必過檢查、正式映像掃描、GitHub OIDC 短期憑證與部署。圖為待實作流程。</desc>
+<defs>
+<marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1 1 L11 6 L1 11 Z" fill="#315d7a"/></marker>
+<marker id="purple-arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1 1 L11 6 L1 11 Z" fill="#65569b"/></marker>
+<marker id="green-arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1 1 L11 6 L1 11 Z" fill="#23754e"/></marker>
+<marker id="gray-arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1 1 L11 6 L1 11 Z" fill="#8b9cab"/></marker>
+<style>
+  text { font-family: 'Noto Sans TC', 'Microsoft JhengHei', sans-serif; fill: #17324d; }
+  .title { font-size: 38px; font-weight: 700; }
+  .subtitle { font-size: 23px; fill: #4c6475; }
+  .section { font-size: 27px; font-weight: 700; }
+  .node-title { font-size: 25px; font-weight: 700; }
+  .node-body { font-size: 20px; }
+  .note { font-size: 20px; }
+  .small { font-size: 18px; }
+  .tiny { font-size: 16px; }
+  .node { stroke: #789bb3; stroke-width: 2.5; }
+  .blue { fill: #eaf3fa; }.green { fill: #eaf5ed; }
+  .amber { fill: #fff1df; }.gray { fill: #f2f5f7; }
+  .outline { fill: #fbfdff; stroke: #416784; stroke-width: 3; }
+  .subnet { fill: #f6fafd; stroke: #a9c2d1; stroke-width: 2; }
+  .private { fill: #f2f8f3; stroke: #a7c5ac; stroke-width: 2; }
+  .data { fill: none; stroke: #315d7a; stroke-width: 4; marker-end: url(#arrow); }
+  .control { fill: none; stroke: #65569b; stroke-width: 4; marker-end: url(#purple-arrow); }
+  .manage { fill: none; stroke: #23754e; stroke-width: 4; stroke-dasharray: 13 9; marker-end: url(#green-arrow); }
+  .optional { fill: none; stroke: #8b9cab; stroke-width: 3; stroke-dasharray: 10 8; marker-end: url(#gray-arrow); }
+</style></defs><rect width="2100" height="1370" fill="white"/>
+<text x="70" y="65" class="title">03 CI CD 與 IAM 權限</text>
+<text x="70" y="103" class="subtitle">PR 必過檢查、正式映像掃描、GitHub OIDC 短期憑證與部署。圖為待實作流程。</text>
+<text x="70" y="175" class="section" text-anchor="start">Pull Request 品質閘門</text>
+<rect x="65" y="200" width="1970" height="365" rx="20" class="outline"/>
+<rect x="95" y="270" width="250" height="125" rx="15" class="node blue"/>
+<text x="220.0" y="322.5" class="node-title" text-anchor="middle">程式變更</text>
+<text x="220.0" y="354.5" class="node-body" text-anchor="middle">分支與 Pull Request</text>
+<rect x="420" y="270" width="340" height="125" rx="15" class="node blue"/>
+<text x="590.0" y="308.5" class="node-title" text-anchor="middle">PR 檢查</text>
+<text x="590.0" y="340.5" class="node-body" text-anchor="middle">格式／測試／依賴掃描</text>
+<text x="590.0" y="366.5" class="node-body" text-anchor="middle">展示業務規則失敗</text>
+<rect x="835" y="270" width="275" height="125" rx="15" class="node amber"/>
+<text x="972.5" y="322.5" class="node-title" text-anchor="middle">品質閘門</text>
+<text x="972.5" y="354.5" class="node-body" text-anchor="middle">必要檢查全部通過？</text>
+<rect x="1190" y="270" width="300" height="125" rx="15" class="node blue"/>
+<text x="1340.0" y="308.5" class="node-title" text-anchor="middle">Branch Ruleset</text>
+<text x="1340.0" y="340.5" class="node-body" text-anchor="middle">限制合併至部署分支</text>
+<text x="1340.0" y="366.5" class="node-body" text-anchor="middle">必過檢查不得略過</text>
+<rect x="1570" y="270" width="300" height="125" rx="15" class="node green"/>
+<text x="1720.0" y="322.5" class="node-title" text-anchor="middle">合併</text>
+<text x="1720.0" y="354.5" class="node-body" text-anchor="middle">觸發部署工作流程</text>
+<rect x="1190" y="430" width="300" height="95" rx="15" class="node amber"/>
+<text x="1340.0" y="467.5" class="node-title" text-anchor="middle">停止</text>
+<text x="1340.0" y="499.5" class="node-body" text-anchor="middle">檢查失敗；不能合併</text>
+<path d="M345 332 H420" class="data"/>
+<path d="M760 332 H835" class="data"/>
+<path d="M1110 332 H1190" class="data"/>
+<path d="M1490 332 H1570" class="data"/>
+<path d="M970 395 V477 H1190" class="data"/>
+<text x="1115" y="304" class="small" text-anchor="start">通過</text>
+<text x="990" y="453" class="small" text-anchor="start">失敗</text>
+<text x="70" y="625" class="section" text-anchor="start">建置與部署</text>
+<rect x="65" y="650" width="1970" height="270" rx="20" class="outline"/>
+<rect x="95" y="715" width="250" height="130" rx="15" class="node blue"/>
+<text x="220.0" y="770.0" class="node-title" text-anchor="middle">Docker 建置</text>
+<text x="220.0" y="802.0" class="node-body" text-anchor="middle">以 Commit SHA 標記</text>
+<rect x="405" y="715" width="270" height="130" rx="15" class="node blue"/>
+<text x="540.0" y="770.0" class="node-title" text-anchor="middle">正式 Image 掃描</text>
+<text x="540.0" y="802.0" class="node-body" text-anchor="middle">針對此次建置的映像</text>
+<rect x="735" y="715" width="250" height="130" rx="15" class="node amber"/>
+<text x="860.0" y="770.0" class="node-title" text-anchor="middle">掃描閘門</text>
+<text x="860.0" y="802.0" class="node-body" text-anchor="middle">不合格則停止部署</text>
+<rect x="1045" y="715" width="250" height="130" rx="15" class="node blue"/>
+<text x="1170.0" y="770.0" class="node-title" text-anchor="middle">Amazon ECR</text>
+<text x="1170.0" y="802.0" class="node-body" text-anchor="middle">儲存已掃描映像</text>
+<rect x="1355" y="715" width="280" height="130" rx="15" class="node blue"/>
+<text x="1495.0" y="770.0" class="node-title" text-anchor="middle">ECS 更新</text>
+<text x="1495.0" y="802.0" class="node-body" text-anchor="middle">固定映像版本／digest</text>
+<rect x="1695" y="715" width="280" height="130" rx="15" class="node green"/>
+<text x="1835.0" y="770.0" class="node-title" text-anchor="middle">健康檢查</text>
+<text x="1835.0" y="802.0" class="node-body" text-anchor="middle">成功或回滾；見圖 04</text>
+<path d="M345 780 H405" class="data"/>
+<path d="M675 780 H735" class="data"/>
+<path d="M985 780 H1045" class="data"/>
+<path d="M1295 780 H1355" class="data"/>
+<path d="M1635 780 H1695" class="data"/>
+<path d="M1720 395 V610 H220 V715" class="data"/>
+<text x="70" y="985" class="section" text-anchor="start">AWS 身分與權限路徑</text>
+<rect x="65" y="1010" width="1970" height="270" rx="20" class="outline"/>
+<rect x="105" y="1075" width="275" height="115" rx="15" class="node blue"/>
+<text x="242.5" y="1122.5" class="node-title" text-anchor="middle">Actions CD Job</text>
+<text x="242.5" y="1154.5" class="node-body" text-anchor="middle">請求 OIDC token</text>
+<rect x="470" y="1075" width="280" height="115" rx="15" class="node blue"/>
+<text x="610.0" y="1122.5" class="node-title" text-anchor="middle">GitHub OIDC</text>
+<text x="610.0" y="1154.5" class="node-body" text-anchor="middle">含 repo／branch 身分</text>
+<rect x="840" y="1075" width="265" height="115" rx="15" class="node blue"/>
+<text x="972.5" y="1122.5" class="node-title" text-anchor="middle">AWS STS</text>
+<text x="972.5" y="1154.5" class="node-body" text-anchor="middle">交換短期憑證</text>
+<rect x="1195" y="1075" width="290" height="115" rx="15" class="node green"/>
+<text x="1340.0" y="1122.5" class="node-title" text-anchor="middle">部署用 IAM Role</text>
+<text x="1340.0" y="1154.5" class="node-body" text-anchor="middle">ECR push、ECS update</text>
+<rect x="1575" y="1075" width="375" height="115" rx="15" class="node gray"/>
+<text x="1762.5" y="1108.5" class="node-title" text-anchor="middle">Task Execution Role</text>
+<text x="1762.5" y="1140.5" class="node-body" text-anchor="middle">Task 拉 ECR、讀機密、送日誌</text>
+<text x="1762.5" y="1166.5" class="node-body" text-anchor="middle">與部署 Role 分開</text>
+<path d="M380 1132 H470" class="control"/>
+<path d="M750 1132 H840" class="control"/>
+<path d="M1105 1132 H1195" class="control"/>
+<path d="M1340 1075 V935 H1170 V845" class="control"/>
+<path d="M1725 1075 V945 H1495 V845" class="optional"/>
+<line x1="70" y1="1310" x2="2030" y2="1310" stroke="#cbd9e2" stroke-width="2"/>
+<text x="75" y="1344" class="small" text-anchor="start">權限與網路分開驗證：STS 的 AssumeRoleWithWebIdentity 提供短期憑證；Task 的路由讓它到達 ECR、機密與日誌服務。</text>
+</svg>

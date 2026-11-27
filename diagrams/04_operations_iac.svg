@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2100" height="1600" viewBox="0 0 2100 1600" role="img">
+<title>04 Terraform 監控與故障復原</title><desc>Terraform 分別管理 AWS 資源與讀寫 state；告警來源、通知及部署後回滾。圖為待實作流程。</desc>
+<defs>
+<marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1 1 L11 6 L1 11 Z" fill="#315d7a"/></marker>
+<marker id="purple-arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1 1 L11 6 L1 11 Z" fill="#65569b"/></marker>
+<marker id="green-arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1 1 L11 6 L1 11 Z" fill="#23754e"/></marker>
+<marker id="gray-arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1 1 L11 6 L1 11 Z" fill="#8b9cab"/></marker>
+<style>
+  text { font-family: 'Noto Sans TC', 'Microsoft JhengHei', sans-serif; fill: #17324d; }
+  .title { font-size: 38px; font-weight: 700; }
+  .subtitle { font-size: 23px; fill: #4c6475; }
+  .section { font-size: 27px; font-weight: 700; }
+  .node-title { font-size: 25px; font-weight: 700; }
+  .node-body { font-size: 20px; }
+  .note { font-size: 20px; }
+  .small { font-size: 18px; }
+  .tiny { font-size: 16px; }
+  .node { stroke: #789bb3; stroke-width: 2.5; }
+  .blue { fill: #eaf3fa; }.green { fill: #eaf5ed; }
+  .amber { fill: #fff1df; }.gray { fill: #f2f5f7; }
+  .outline { fill: #fbfdff; stroke: #416784; stroke-width: 3; }
+  .subnet { fill: #f6fafd; stroke: #a9c2d1; stroke-width: 2; }
+  .private { fill: #f2f8f3; stroke: #a7c5ac; stroke-width: 2; }
+  .data { fill: none; stroke: #315d7a; stroke-width: 4; marker-end: url(#arrow); }
+  .control { fill: none; stroke: #65569b; stroke-width: 4; marker-end: url(#purple-arrow); }
+  .manage { fill: none; stroke: #23754e; stroke-width: 4; stroke-dasharray: 13 9; marker-end: url(#green-arrow); }
+  .optional { fill: none; stroke: #8b9cab; stroke-width: 3; stroke-dasharray: 10 8; marker-end: url(#gray-arrow); }
+</style></defs><rect width="2100" height="1600" fill="white"/>
+<text x="70" y="65" class="title">04 Terraform 監控與故障復原</text>
+<text x="70" y="103" class="subtitle">Terraform 分別管理 AWS 資源與讀寫 state；告警來源、通知及部署後回滾。圖為待實作流程。</text>
+<text x="70" y="170" class="section" text-anchor="start">Terraform 管理的資源</text>
+<rect x="65" y="195" width="1970" height="600" rx="20" class="outline"/>
+<rect x="95" y="265" width="310" height="115" rx="15" class="node green"/>
+<text x="250.0" y="298.5" class="node-title" text-anchor="middle">Terraform 指令</text>
+<text x="250.0" y="330.5" class="node-body" text-anchor="middle">fmt → validate → plan</text>
+<text x="250.0" y="356.5" class="node-body" text-anchor="middle">審查後 apply</text>
+<rect x="500" y="265" width="340" height="115" rx="15" class="node gray"/>
+<text x="670.0" y="298.5" class="node-title" text-anchor="middle">S3 State Backend</text>
+<text x="670.0" y="330.5" class="node-body" text-anchor="middle">基礎層／運行層分開 state</text>
+<text x="670.0" y="356.5" class="node-body" text-anchor="middle">加密、版本保留、鎖定</text>
+<path d="M405 300 H500" class="manage"/>
+<path d="M500 350 H405" class="manage"/>
+<text x="422" y="278" class="tiny" text-anchor="start">寫入</text>
+<text x="422" y="387" class="tiny" text-anchor="start">讀取</text>
+<rect x="895" y="287" width="1085" height="450" rx="18" class="outline" stroke-dasharray="10 8"/>
+<text x="925" y="283" class="section" text-anchor="start">管理範圍</text>
+<rect x="920" y="315" width="320" height="105" rx="15" class="node blue"/>
+<text x="1080.0" y="357.5" class="node-title" text-anchor="middle">VPC／Subnets</text>
+<text x="1080.0" y="389.5" class="node-body" text-anchor="middle">Routes、IGW、Security Groups</text>
+<rect x="1295" y="315" width="305" height="105" rx="15" class="node blue"/>
+<text x="1447.5" y="357.5" class="node-title" text-anchor="middle">ALB</text>
+<text x="1447.5" y="389.5" class="node-body" text-anchor="middle">Listener、Target Group</text>
+<rect x="1660" y="315" width="305" height="105" rx="15" class="node blue"/>
+<text x="1812.5" y="357.5" class="node-title" text-anchor="middle">ECS Fargate</text>
+<text x="1812.5" y="389.5" class="node-body" text-anchor="middle">Service、Task Definition</text>
+<rect x="920" y="465" width="320" height="105" rx="15" class="node blue"/>
+<text x="1080.0" y="507.5" class="node-title" text-anchor="middle">RDS PostgreSQL</text>
+<text x="1080.0" y="539.5" class="node-body" text-anchor="middle">DB Subnet Group</text>
+<rect x="1295" y="465" width="305" height="105" rx="15" class="node blue"/>
+<text x="1447.5" y="507.5" class="node-title" text-anchor="middle">ECR</text>
+<text x="1447.5" y="539.5" class="node-body" text-anchor="middle">映像儲存庫</text>
+<rect x="1660" y="465" width="305" height="105" rx="15" class="node blue"/>
+<text x="1812.5" y="507.5" class="node-title" text-anchor="middle">IAM／OIDC</text>
+<text x="1812.5" y="539.5" class="node-body" text-anchor="middle">部署 Role、Execution Role</text>
+<rect x="920" y="615" width="320" height="105" rx="15" class="node blue"/>
+<text x="1080.0" y="657.5" class="node-title" text-anchor="middle">SSM Parameter Store</text>
+<text x="1080.0" y="689.5" class="node-body" text-anchor="middle">Standard SecureString 暫定</text>
+<rect x="1295" y="615" width="305" height="105" rx="15" class="node blue"/>
+<text x="1447.5" y="657.5" class="node-title" text-anchor="middle">CloudWatch</text>
+<text x="1447.5" y="689.5" class="node-body" text-anchor="middle">Logs、Metrics、Alarm</text>
+<rect x="1660" y="615" width="305" height="105" rx="15" class="node blue"/>
+<text x="1812.5" y="657.5" class="node-title" text-anchor="middle">SNS</text>
+<text x="1812.5" y="689.5" class="node-body" text-anchor="middle">Email 訂閱</text>
+<path d="M405 365 V750 H875 V365 H895" class="manage"/>
+<text x="455" y="789" class="small" text-anchor="start">Terraform 透過 AWS Provider 建立／修改右側資源；S3 State 只保存狀態。</text>
+<text x="115" y="620" class="note" text-anchor="start">保留層：網路、ECR、IAM、</text>
+<text x="115" y="653" class="note" text-anchor="start">機密、Cluster、state。</text>
+<text x="115" y="704" class="note" text-anchor="start">運行層：ALB、Task、RDS、</text>
+<text x="115" y="737" class="note" text-anchor="start">告警；關站前先確認快照。</text>
+<text x="70" y="865" class="section" text-anchor="start">監控與通知</text>
+<rect x="65" y="890" width="1970" height="310" rx="20" class="outline"/>
+<rect x="95" y="940" width="310" height="105" rx="15" class="node gray"/>
+<text x="250.0" y="982.5" class="node-title" text-anchor="middle">Vikunja 錯誤日誌</text>
+<text x="250.0" y="1014.5" class="node-body" text-anchor="middle">CloudWatch Logs</text>
+<rect x="475" y="940" width="320" height="105" rx="15" class="node gray"/>
+<text x="635.0" y="982.5" class="node-title" text-anchor="middle">Logs Metric Filter</text>
+<text x="635.0" y="1014.5" class="node-body" text-anchor="middle">需要日誌告警時才建立</text>
+<rect x="475" y="1070" width="320" height="100" rx="15" class="node gray"/>
+<text x="635.0" y="1110.0" class="node-title" text-anchor="middle">ALB／ECS 指標</text>
+<text x="635.0" y="1142.0" class="node-body" text-anchor="middle">可直接設定指標告警</text>
+<rect x="950" y="990" width="320" height="110" rx="15" class="node amber"/>
+<text x="1110.0" y="1035.0" class="node-title" text-anchor="middle">CloudWatch Alarm</text>
+<text x="1110.0" y="1067.0" class="node-body" text-anchor="middle">選一個可重現異常</text>
+<rect x="1350" y="990" width="260" height="110" rx="15" class="node blue"/>
+<text x="1480.0" y="1035.0" class="node-title" text-anchor="middle">Amazon SNS</text>
+<text x="1480.0" y="1067.0" class="node-body" text-anchor="middle">傳送通知</text>
+<rect x="1690" y="990" width="260" height="110" rx="15" class="node green"/>
+<text x="1820.0" y="1035.0" class="node-title" text-anchor="middle">Email／維運者</text>
+<text x="1820.0" y="1067.0" class="node-body" text-anchor="middle">確認收到並排查</text>
+<path d="M405 992 H475" class="data"/>
+<path d="M795 992 H900 V1025 H950" class="data"/>
+<path d="M795 1120 H900 V1070 H950" class="data"/>
+<path d="M1270 1045 H1350" class="data"/>
+<path d="M1610 1045 H1690" class="data"/>
+<text x="70" y="1250" class="section" text-anchor="start">部署後失敗與回滾</text>
+<rect x="65" y="1275" width="1970" height="240" rx="20" class="outline"/>
+<rect x="95" y="1340" width="330" height="115" rx="15" class="node blue"/>
+<text x="260.0" y="1387.5" class="node-title" text-anchor="middle">ECS 新版本</text>
+<text x="260.0" y="1419.5" class="node-body" text-anchor="middle">Task 啟動／健康檢查</text>
+<rect x="510" y="1340" width="350" height="115" rx="15" class="node amber"/>
+<text x="685.0" y="1373.5" class="node-title" text-anchor="middle">部署失敗偵測</text>
+<text x="685.0" y="1405.5" class="node-body" text-anchor="middle">Circuit Breaker</text>
+<text x="685.0" y="1431.5" class="node-body" text-anchor="middle">需先有成功完成的版本</text>
+<rect x="945" y="1340" width="335" height="115" rx="15" class="node green"/>
+<text x="1112.5" y="1387.5" class="node-title" text-anchor="middle">自動回滾</text>
+<text x="1112.5" y="1419.5" class="node-body" text-anchor="middle">回到前一成功版本</text>
+<rect x="1365" y="1340" width="340" height="115" rx="15" class="node green"/>
+<text x="1535.0" y="1387.5" class="node-title" text-anchor="middle">ALB 再次驗證</text>
+<text x="1535.0" y="1419.5" class="node-body" text-anchor="middle">網站可用、資料仍在 RDS</text>
+<path d="M425 1398 H510" class="data"/>
+<path d="M860 1398 H945" class="data"/>
+<path d="M1280 1398 H1365" class="data"/>
+<text x="1765" y="1365" class="small" text-anchor="start">與 PR 測試</text>
+<text x="1765" y="1394" class="small" text-anchor="start">失敗阻擋是</text>
+<text x="1765" y="1423" class="small" text-anchor="start">不同情境。</text>
+</svg>

@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2300" height="1770" viewBox="0 0 2300 1770" role="img">
+<title>01 從瀏覽器到 AWS 服務協作</title><desc>主線是使用者請求；下方分別顯示 Task 出站、部署權限與 Terraform 管理。圖為待實作設計。</desc>
+<defs>
+<marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1 1 L11 6 L1 11 Z" fill="#315d7a"/></marker>
+<marker id="purple-arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1 1 L11 6 L1 11 Z" fill="#65569b"/></marker>
+<marker id="green-arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1 1 L11 6 L1 11 Z" fill="#23754e"/></marker>
+<marker id="gray-arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1 1 L11 6 L1 11 Z" fill="#8b9cab"/></marker>
+<style>
+  text { font-family: 'Noto Sans TC', 'Microsoft JhengHei', sans-serif; fill: #17324d; }
+  .title { font-size: 38px; font-weight: 700; }
+  .subtitle { font-size: 23px; fill: #4c6475; }
+  .section { font-size: 27px; font-weight: 700; }
+  .node-title { font-size: 25px; font-weight: 700; }
+  .node-body { font-size: 20px; }
+  .note { font-size: 20px; }
+  .small { font-size: 18px; }
+  .tiny { font-size: 16px; }
+  .node { stroke: #789bb3; stroke-width: 2.5; }
+  .blue { fill: #eaf3fa; }.green { fill: #eaf5ed; }
+  .amber { fill: #fff1df; }.gray { fill: #f2f5f7; }
+  .outline { fill: #fbfdff; stroke: #416784; stroke-width: 3; }
+  .subnet { fill: #f6fafd; stroke: #a9c2d1; stroke-width: 2; }
+  .private { fill: #f2f8f3; stroke: #a7c5ac; stroke-width: 2; }
+  .data { fill: none; stroke: #315d7a; stroke-width: 4; marker-end: url(#arrow); }
+  .control { fill: none; stroke: #65569b; stroke-width: 4; marker-end: url(#purple-arrow); }
+  .manage { fill: none; stroke: #23754e; stroke-width: 4; stroke-dasharray: 13 9; marker-end: url(#green-arrow); }
+  .optional { fill: none; stroke: #8b9cab; stroke-width: 3; stroke-dasharray: 10 8; marker-end: url(#gray-arrow); }
+</style></defs><rect width="2300" height="1770" fill="white"/>
+<text x="70" y="65" class="title">01 從瀏覽器到 AWS 服務協作</text>
+<text x="70" y="103" class="subtitle">主線是使用者請求；下方分別顯示 Task 出站、部署權限與 Terraform 管理。圖為待實作設計。</text>
+<text x="70" y="165" class="section" text-anchor="start">① 使用者請求與資料</text>
+<rect x="330" y="195" width="1580" height="440" rx="22" class="outline"/>
+<text x="355" y="235" class="section" text-anchor="start">AWS VPC</text>
+<rect x="390" y="265" width="960" height="305" rx="17" class="subnet"/>
+<rect x="1390" y="265" width="470" height="305" rx="17" class="private"/>
+<text x="420" y="300" class="note" text-anchor="start">Public Subnet：ALB 與 ECS Task</text>
+<text x="1420" y="300" class="note" text-anchor="start">Private Subnet：RDS</text>
+<rect x="50" y="340" width="245" height="115" rx="15" class="node gray"/>
+<text x="172.5" y="387.5" class="node-title" text-anchor="middle">使用者瀏覽器</text>
+<text x="172.5" y="419.5" class="node-body" text-anchor="middle">註冊／登入／任務操作</text>
+<rect x="445" y="340" width="320" height="115" rx="15" class="node blue"/>
+<text x="605.0" y="387.5" class="node-body" text-anchor="middle">Application Load Balancer</text>
+<text x="605.0" y="419.5" class="node-body" text-anchor="middle">接收請求；轉送健康 Task</text>
+<rect x="920" y="340" width="355" height="115" rx="15" class="node amber"/>
+<text x="1097.5" y="373.5" class="node-title" text-anchor="middle">ECS Fargate：Vikunja</text>
+<text x="1097.5" y="405.5" class="node-body" text-anchor="middle">Task 有 Public IP</text>
+<text x="1097.5" y="431.5" class="node-body" text-anchor="middle">應用埠只接受 ALB SG</text>
+<rect x="1460" y="340" width="330" height="115" rx="15" class="node green"/>
+<text x="1625.0" y="373.5" class="node-title" text-anchor="middle">RDS PostgreSQL</text>
+<text x="1625.0" y="405.5" class="node-body" text-anchor="middle">儲存會員與任務資料</text>
+<text x="1625.0" y="431.5" class="node-body" text-anchor="middle">不公開；只接受 Task SG</text>
+<path d="M295 398 H445" class="data"/>
+<text x="370" y="365" class="tiny" text-anchor="middle">Internet／IGW</text>
+<path d="M765 398 H920" class="data"/>
+<path d="M1275 398 H1460" class="data"/>
+<text x="1080" y="510" class="small" text-anchor="middle">資料庫回傳結果後，應用程式經 ALB 回應瀏覽器</text>
+<text x="440" y="550" class="small" text-anchor="start">ALB 使用兩個 AZ 的 Public Subnet；圖中只展開請求路徑</text>
+<text x="1430" y="550" class="small" text-anchor="start">DB Subnet Group 使用兩個 AZ 的 Private Subnet</text>
+<text x="70" y="710" class="section" text-anchor="start">② Task 出站與 AWS 服務呼叫</text>
+<rect x="65" y="735" width="2170" height="300" rx="20" class="outline"/>
+<rect x="105" y="815" width="260" height="100" rx="15" class="node amber"/>
+<text x="235.0" y="855.0" class="node-title" text-anchor="middle">Internet Gateway</text>
+<text x="235.0" y="887.0" class="node-body" text-anchor="middle">Task 經 Public IP 出站</text>
+<rect x="475" y="815" width="300" height="100" rx="15" class="node blue"/>
+<text x="625.0" y="855.0" class="node-title" text-anchor="middle">Amazon ECR</text>
+<text x="625.0" y="887.0" class="node-body" text-anchor="middle">啟動時拉取映像</text>
+<rect x="865" y="815" width="330" height="100" rx="15" class="node blue"/>
+<text x="1030.0" y="855.0" class="node-body" text-anchor="middle">SSM Parameter Store</text>
+<text x="1030.0" y="887.0" class="node-body" text-anchor="middle">啟動時讀取機密</text>
+<rect x="1280" y="815" width="310" height="100" rx="15" class="node blue"/>
+<text x="1435.0" y="855.0" class="node-title" text-anchor="middle">CloudWatch Logs</text>
+<text x="1435.0" y="887.0" class="node-body" text-anchor="middle">運行時送出日誌</text>
+<rect x="1685" y="815" width="245" height="100" rx="15" class="node amber"/>
+<text x="1807.5" y="855.0" class="node-body" text-anchor="middle">CloudWatch Alarm</text>
+<text x="1807.5" y="887.0" class="node-body" text-anchor="middle">異常進入 ALARM</text>
+<rect x="2030" y="815" width="180" height="100" rx="15" class="node green"/>
+<text x="2120.0" y="855.0" class="node-title" text-anchor="middle">Amazon SNS</text>
+<text x="2120.0" y="887.0" class="node-body" text-anchor="middle">Email 通知</text>
+<path d="M1275 425 H1320 V770 H235 V815" class="data"/>
+<text x="1420" y="680" class="small" text-anchor="start">Task 出站：Public Subnet → IGW；無 NAT／Interface Endpoint</text>
+<path d="M235 915 V970 H1435" fill="none" stroke="#315d7a" stroke-width="4"/>
+<path d="M625 970 V915" class="data"/>
+<path d="M1030 970 V915" class="data"/>
+<path d="M1435 970 V915" class="data"/>
+<path d="M1590 865 H1685" class="data"/>
+<text x="1638" y="835" class="tiny" text-anchor="middle">日誌指標化</text>
+<path d="M1930 865 H2030" class="data"/>
+<text x="1690" y="970" class="small" text-anchor="start">亦可用 ALB／ECS 指標設定告警</text>
+<text x="70" y="1090" class="section" text-anchor="start">③ 程式變更與部署：不在使用者請求路徑上</text>
+<rect x="65" y="1115" width="2170" height="245" rx="20" class="outline"/>
+<rect x="95" y="1175" width="285" height="115" rx="15" class="node blue"/>
+<text x="237.5" y="1222.5" class="node-title" text-anchor="middle">GitHub Actions</text>
+<text x="237.5" y="1254.5" class="node-body" text-anchor="middle">測試／掃描／建置</text>
+<rect x="450" y="1175" width="285" height="115" rx="15" class="node blue"/>
+<text x="592.5" y="1222.5" class="node-title" text-anchor="middle">GitHub OIDC</text>
+<text x="592.5" y="1254.5" class="node-body" text-anchor="middle">提供工作流程身分</text>
+<rect x="805" y="1175" width="250" height="115" rx="15" class="node blue"/>
+<text x="930.0" y="1222.5" class="node-title" text-anchor="middle">AWS STS</text>
+<text x="930.0" y="1254.5" class="node-body" text-anchor="middle">交換短期憑證</text>
+<rect x="1125" y="1175" width="300" height="115" rx="15" class="node green"/>
+<text x="1275.0" y="1222.5" class="node-title" text-anchor="middle">部署 IAM Role</text>
+<text x="1275.0" y="1254.5" class="node-body" text-anchor="middle">允許 ECR push／ECS update</text>
+<rect x="1495" y="1175" width="300" height="115" rx="15" class="node blue"/>
+<text x="1645.0" y="1222.5" class="node-title" text-anchor="middle">推送到上方 ECR</text>
+<text x="1645.0" y="1254.5" class="node-body" text-anchor="middle">映像以 Commit SHA 標記</text>
+<rect x="1865" y="1175" width="320" height="115" rx="15" class="node blue"/>
+<text x="2025.0" y="1222.5" class="node-body" text-anchor="middle">更新上方 ECS Service</text>
+<text x="2025.0" y="1254.5" class="node-body" text-anchor="middle">部署新 Task Definition</text>
+<path d="M380 1233 H450" class="control"/>
+<path d="M735 1233 H805" class="control"/>
+<path d="M1055 1233 H1125" class="control"/>
+<path d="M1425 1233 H1495" class="control"/>
+<path d="M1795 1233 H1865" class="control"/>
+<text x="95" y="1325" class="small" text-anchor="start">Task Execution Role 與部署 Role 分開：Task 拉 ECR、讀機密、送日誌；部署 Role 更新 ECR／ECS。</text>
+<text x="70" y="1420" class="section" text-anchor="start">④ Terraform 定義與管理資源：不在使用者請求路徑上</text>
+<rect x="65" y="1445" width="2170" height="245" rx="20" class="outline"/>
+<rect x="95" y="1510" width="295" height="110" rx="15" class="node green"/>
+<text x="242.5" y="1555.0" class="node-title" text-anchor="middle">Terraform</text>
+<text x="242.5" y="1587.0" class="node-body" text-anchor="middle">plan 審查 → apply</text>
+<rect x="490" y="1510" width="335" height="110" rx="15" class="node gray"/>
+<text x="657.5" y="1555.0" class="node-title" text-anchor="middle">S3 State Backend</text>
+<text x="657.5" y="1587.0" class="node-body" text-anchor="middle">加密、版本保留、鎖定</text>
+<rect x="930" y="1485" width="1260" height="170" rx="17" class="subnet" stroke-dasharray="10 8"/>
+<text x="965" y="1525" class="node-title" text-anchor="start">預計管理的 AWS 資源範圍</text>
+<text x="965" y="1565" class="note" text-anchor="start">VPC／Subnet／IGW／SG、ALB、ECS、RDS、ECR、IAM／OIDC</text>
+<text x="965" y="1605" class="note" text-anchor="start">SSM、CloudWatch／Alarm、SNS；State bucket 需記錄 bootstrap</text>
+<path d="M390 1565 H490" class="manage"/>
+<path d="M490 1600 H390" class="manage"/>
+<path d="M245 1620 V1640 H900 V1565 H930" class="manage"/>
+<text x="395" y="1535" class="tiny" text-anchor="start">讀寫 state</text>
+<text x="95" y="1730" class="small" text-anchor="start">線條：深藍＝請求或服務呼叫；紫色＝部署與身分；綠色虛線＝Terraform 管理。服務位於同列不代表彼此沒有關係。</text>
+</svg>

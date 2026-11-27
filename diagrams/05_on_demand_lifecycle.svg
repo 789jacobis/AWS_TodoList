@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2100" height="1560" viewBox="0 0 2100 1560" role="img">
+<title>05 按需開站與資料保留</title><desc>個人展示環境的成本操作；不屬於專題的正式服務功能驗收。三個月內需要時可重新部署。</desc>
+<defs>
+<marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1 1 L11 6 L1 11 Z" fill="#315d7a"/></marker>
+<marker id="purple-arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1 1 L11 6 L1 11 Z" fill="#65569b"/></marker>
+<marker id="green-arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1 1 L11 6 L1 11 Z" fill="#23754e"/></marker>
+<marker id="gray-arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1 1 L11 6 L1 11 Z" fill="#8b9cab"/></marker>
+<style>
+  text { font-family: 'Noto Sans TC', 'Microsoft JhengHei', sans-serif; fill: #17324d; }
+  .title { font-size: 38px; font-weight: 700; }
+  .subtitle { font-size: 23px; fill: #4c6475; }
+  .section { font-size: 27px; font-weight: 700; }
+  .node-title { font-size: 25px; font-weight: 700; }
+  .node-body { font-size: 20px; }
+  .note { font-size: 20px; }
+  .small { font-size: 18px; }
+  .tiny { font-size: 16px; }
+  .node { stroke: #789bb3; stroke-width: 2.5; }
+  .blue { fill: #eaf3fa; }.green { fill: #eaf5ed; }
+  .amber { fill: #fff1df; }.gray { fill: #f2f5f7; }
+  .outline { fill: #fbfdff; stroke: #416784; stroke-width: 3; }
+  .subnet { fill: #f6fafd; stroke: #a9c2d1; stroke-width: 2; }
+  .private { fill: #f2f8f3; stroke: #a7c5ac; stroke-width: 2; }
+  .data { fill: none; stroke: #315d7a; stroke-width: 4; marker-end: url(#arrow); }
+  .control { fill: none; stroke: #65569b; stroke-width: 4; marker-end: url(#purple-arrow); }
+  .manage { fill: none; stroke: #23754e; stroke-width: 4; stroke-dasharray: 13 9; marker-end: url(#green-arrow); }
+  .optional { fill: none; stroke: #8b9cab; stroke-width: 3; stroke-dasharray: 10 8; marker-end: url(#gray-arrow); }
+</style></defs><rect width="2100" height="1560" fill="white"/>
+<text x="70" y="65" class="title">05 按需開站與資料保留</text>
+<text x="70" y="103" class="subtitle">個人展示環境的成本操作；不屬於專題的正式服務功能驗收。三個月內需要時可重新部署。</text>
+<text x="70" y="170" class="section" text-anchor="start">① 保留的基礎與資料</text>
+<rect x="65" y="195" width="1970" height="230" rx="20" class="outline"/>
+<rect x="105" y="255" width="405" height="110" rx="15" class="node blue"/>
+<text x="307.5" y="286.0" class="node-title" text-anchor="middle">基礎層</text>
+<text x="307.5" y="318.0" class="node-body" text-anchor="middle">VPC／Subnet／IGW／SG</text>
+<text x="307.5" y="344.0" class="node-body" text-anchor="middle">IAM／OIDC、ECS Cluster</text>
+<rect x="615" y="255" width="405" height="110" rx="15" class="node blue"/>
+<text x="817.5" y="286.0" class="node-title" text-anchor="middle">程式與設定</text>
+<text x="817.5" y="318.0" class="node-body" text-anchor="middle">GitHub、ECR 指定映像</text>
+<text x="817.5" y="344.0" class="node-body" text-anchor="middle">SSM 機密、S3 Terraform state</text>
+<rect x="1125" y="255" width="405" height="110" rx="15" class="node green"/>
+<text x="1327.5" y="286.0" class="node-title" text-anchor="middle">資料保留</text>
+<text x="1327.5" y="318.0" class="node-body" text-anchor="middle">最新可用的 RDS 手動快照</text>
+<text x="1327.5" y="344.0" class="node-body" text-anchor="middle">舊會員與任務資料</text>
+<rect x="1640" y="255" width="340" height="110" rx="15" class="node amber"/>
+<text x="1810.0" y="286.0" class="node-title" text-anchor="middle">持續費用</text>
+<text x="1810.0" y="318.0" class="node-body" text-anchor="middle">快照、映像與少量儲存</text>
+<text x="1810.0" y="344.0" class="node-body" text-anchor="middle">仍須追蹤帳單</text>
+<text x="105" y="400" class="small" text-anchor="start">上方是關站後的保留清單；不是服務呼叫順序。</text>
+<text x="70" y="500" class="section" text-anchor="start">② 需要展示時：開站</text>
+<rect x="65" y="525" width="1970" height="310" rx="20" class="outline"/>
+<rect x="95" y="600" width="335" height="130" rx="15" class="node gray"/>
+<text x="262.5" y="655.0" class="node-title" text-anchor="middle">選定版本與快照</text>
+<text x="262.5" y="687.0" class="node-body" text-anchor="middle">確認映像與快照 Available</text>
+<rect x="475" y="600" width="335" height="130" rx="15" class="node green"/>
+<text x="642.5" y="655.0" class="node-title" text-anchor="middle">還原 RDS</text>
+<text x="642.5" y="687.0" class="node-body" text-anchor="middle">建立新的 DB Instance</text>
+<rect x="855" y="600" width="335" height="130" rx="15" class="node amber"/>
+<text x="1022.5" y="641.0" class="node-title" text-anchor="middle">更新端點與 state</text>
+<text x="1022.5" y="673.0" class="node-body" text-anchor="middle">新 Endpoint 交給 Vikunja</text>
+<text x="1022.5" y="699.0" class="node-body" text-anchor="middle">核對 Terraform state</text>
+<rect x="1235" y="600" width="335" height="130" rx="15" class="node blue"/>
+<text x="1402.5" y="641.0" class="node-title" text-anchor="middle">部署運行層</text>
+<text x="1402.5" y="673.0" class="node-body" text-anchor="middle">Terraform 建 ALB／ECS</text>
+<text x="1402.5" y="699.0" class="node-body" text-anchor="middle">啟用 Task 與告警</text>
+<rect x="1615" y="600" width="335" height="130" rx="15" class="node green"/>
+<text x="1782.5" y="641.0" class="node-title" text-anchor="middle">驗證服務</text>
+<text x="1782.5" y="673.0" class="node-body" text-anchor="middle">舊會員登入、任務仍在</text>
+<text x="1782.5" y="699.0" class="node-body" text-anchor="middle">註冊平時關閉</text>
+<path d="M430 665 H475" class="data"/>
+<path d="M810 665 H855" class="data"/>
+<path d="M1190 665 H1235" class="data"/>
+<path d="M1570 665 H1615" class="data"/>
+<text x="70" y="900" class="section" text-anchor="start">③ 展示結束：關站</text>
+<rect x="65" y="925" width="1970" height="315" rx="20" class="outline"/>
+<rect x="95" y="1000" width="335" height="130" rx="15" class="node gray"/>
+<text x="262.5" y="1055.0" class="node-title" text-anchor="middle">停止新寫入</text>
+<text x="262.5" y="1087.0" class="node-body" text-anchor="middle">保存驗收證據</text>
+<rect x="475" y="1000" width="335" height="130" rx="15" class="node green"/>
+<text x="642.5" y="1055.0" class="node-title" text-anchor="middle">建立手動快照</text>
+<text x="642.5" y="1087.0" class="node-body" text-anchor="middle">等待 Available；記錄 ID</text>
+<rect x="855" y="1000" width="335" height="130" rx="15" class="node amber"/>
+<text x="1022.5" y="1041.0" class="node-title" text-anchor="middle">首次刪除前還原</text>
+<text x="1022.5" y="1073.0" class="node-body" text-anchor="middle">隔離演練資料與端點</text>
+<text x="1022.5" y="1099.0" class="node-body" text-anchor="middle">核對 Terraform state</text>
+<rect x="1235" y="1000" width="335" height="130" rx="15" class="node amber"/>
+<text x="1402.5" y="1041.0" class="node-title" text-anchor="middle">清理運行層</text>
+<text x="1402.5" y="1073.0" class="node-body" text-anchor="middle">演練通過後才刪 RDS</text>
+<text x="1402.5" y="1099.0" class="node-body" text-anchor="middle">刪 ECS／Task／ALB</text>
+<rect x="1615" y="1000" width="335" height="130" rx="15" class="node green"/>
+<text x="1782.5" y="1041.0" class="node-title" text-anchor="middle">檢查保留與費用</text>
+<text x="1782.5" y="1073.0" class="node-body" text-anchor="middle">保留快照及指定映像</text>
+<text x="1782.5" y="1099.0" class="node-body" text-anchor="middle">檢查無運行資源遺留</text>
+<path d="M430 1065 H475" class="data"/>
+<path d="M810 1065 H855" class="data"/>
+<path d="M1190 1065 H1235" class="data"/>
+<path d="M1570 1065 H1615" class="data"/>
+<text x="70" y="1285" class="note" text-anchor="start">若還原、資料、端點或 state 核對失敗，保留原 RDS 並排查；不得直接刪除。</text>
+<text x="70" y="1340" class="note" text-anchor="start">下次需要展示時，從保留的基礎、映像與最新快照重新開站。</text>
+<text x="70" y="1390" class="note" text-anchor="start">RDS 只按「停止」仍會收儲存費，連續停止七天後可能自動啟動；跨週關站規劃快照加刪除。</text>
+<text x="70" y="1440" class="note" text-anchor="start">預算假設：東京區域，單一 Task／Single-AZ RDS，每月約上線 20 小時；三個月粗估 US$15–40，非帳單上限。</text>
+</svg>
