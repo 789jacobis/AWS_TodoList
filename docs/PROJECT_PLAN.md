@@ -54,7 +54,7 @@
 
 **比較方案：Private Fargate + NAT Gateway。** Task 不指派 Public IP，具較清楚的網路隔離；但 NAT Gateway 有持續的小時計費與流量處理費，且仍需 ALB、RDS、Fargate 等資源。目前不採用；若日後需要長期運行或更嚴格隔離，再以實際 Region、AZ 數、流量和運行時數重新估算。
 
-Public IP 也有每個位址的小時計費，部署期間可能短暫有多個 Task；省去 NAT 並非零網路費。ALB、RDS、Fargate、公開 IPv4、ECR、CloudWatch、機密服務與資料傳輸仍須估算。個人展示時採本機開發、按需開站、展示後清理的成本操作；這不屬於模擬正式服務的功能需求。詳細架構、服務協作與開關站流程見 [五張分圖](diagrams/README.md)。
+Public IP 也有每個位址的小時計費，部署期間可能短暫有多個 Task；省去 NAT 並非零網路費。ALB、RDS、Fargate、公開 IPv4、ECR、CloudWatch、機密服務與資料傳輸仍須估算。個人展示時採本機開發、按需開站、展示後清理的成本操作；這不屬於模擬正式服務的功能需求。詳細架構、服務協作與開關站流程見 [五張分圖](../diagrams/README.md)。
 
 | 比較面向 | 目前方案：Public Fargate + Public IP | 對照：Private Fargate + NAT Gateway |
 |---|---|---|

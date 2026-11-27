@@ -17,7 +17,7 @@
 - SG 是附加於 ALB、Task 網路介面與 RDS 的規則，不是子網中的獨立設備。Task 應用埠只接受 ALB SG；RDS 的 PostgreSQL 埠只接受 Task SG。
 - 圖 03 的 PR 必過檢查限制合併；合併後對實際準備部署的映像掃描，通過才推送與部署。圖 04 的 ECS 回滾在**部署後**發生，而且要先有一個成功完成的版本。
 - 圖 04 中 Terraform 管理框表示預計的資源範圍；服務間的協作路徑見圖 01。Terraform 透過 AWS Provider 管理資源，另向 S3 Backend 讀寫 state；基礎層與運行層預計使用分開的 state，S3 backend 若需先建立須記錄 bootstrap。日誌錯誤若要告警，需先由 Metric Filter 轉成指標；ALB／ECS 指標可直接用於告警。
-- 圖 05 是**個人費用策略**，不列入專題 A–J 的功能驗收，也不是模擬公司服務必須定期刪除資料庫。第一次刪除原 RDS 前要實測快照還原、更新新 Endpoint、核對 Terraform state 及舊資料；未通過則保留原資料庫。關站後快照、ECR 映像及 state 仍可能計費；預算與步驟見 [展示環境方案](../AWS_DEMO_RESOURCE_PLAN.md)。
+- 圖 05 是**個人費用策略**，不列入專題 A–J 的功能驗收，也不是模擬公司服務必須定期刪除資料庫。第一次刪除原 RDS 前要實測快照還原、更新新 Endpoint、核對 Terraform state 及舊資料；未通過則保留原資料庫。關站後快照、ECR 映像及 state 仍可能計費；預算與步驟見 [展示環境方案](../docs/AWS_DEMO_RESOURCE_PLAN.md)。
 - 註冊功能保留；AWS 展示環境平時關閉自行註冊，驗收時在 HTTPS 可用的前提下短暫開啟，測完再次關閉。
 
-圖面由 [generate.py](generate.py) 產生 SVG，再用 [render_png.js](render_png.js) 產生 PNG。更新文字或箭頭時先改程式，重新輸出兩種格式並檢查預覽。舊版單張總覽圖及前一版分圖已移至 [archive 備份](../archive/2026-11-27_before_on_demand_plan/)；目前以本目錄五張圖、[專題計畫](../PROJECT_PLAN.md)及[排程](../PROJECT_SCHEDULE.md)為準。
+圖面由 [generate.py](generate.py) 產生 SVG，再用 [render_png.js](render_png.js) 產生 PNG。更新文字或箭頭時先改程式，重新輸出兩種格式並檢查預覽。舊版單張總覽圖及前一版分圖已移至 [archive 備份](../archive/2026-11-27_before_on_demand_plan/)；目前以本目錄五張圖、[專題計畫](../docs/PROJECT_PLAN.md)及[排程](../docs/PROJECT_SCHEDULE.md)為準。

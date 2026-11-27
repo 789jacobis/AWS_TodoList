@@ -4,7 +4,6 @@
 qa_m0/
 archive/
 ~$*.docx
-AWS_任務管理專題計劃書.docx
 __pycache__/
 *.pyc
 app/frontend/node_modules/

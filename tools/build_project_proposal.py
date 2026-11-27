@@ -12,7 +12,7 @@ from docx.shared import Inches, Pt, RGBColor
 
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "AWS_任務管理專題計劃書_M0更新版.docx"
+OUT = ROOT / "AWS_任務管理專題計劃書.docx"
 DIAGRAMS = ROOT / "diagrams"
 
 

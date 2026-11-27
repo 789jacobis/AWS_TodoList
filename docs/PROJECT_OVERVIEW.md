@@ -4,7 +4,7 @@
 > 用途：雲端工程師線上課程作業、轉職作品集  
 > 狀態：M0 技術決策已記錄，M1 本機環境建置中；尚未建立 AWS 資源  
 > 最後更新：2026-11-27  
-> 詳細計畫：[PROJECT_PLAN.md](PROJECT_PLAN.md)；排程：[PROJECT_SCHEDULE.md](PROJECT_SCHEDULE.md)；分圖架構：[diagrams/README.md](diagrams/README.md)
+> 詳細計畫：[PROJECT_PLAN.md](PROJECT_PLAN.md)；排程：[PROJECT_SCHEDULE.md](PROJECT_SCHEDULE.md)；分圖架構：[diagrams/README.md](../diagrams/README.md)
 
 ## 1. 專題目標
 
@@ -129,7 +129,7 @@ Terraform 在 M3 開始管理 AWS 主要資源；M1 的本機驗證不依賴 AWS
 |---|---|---|
 | 2026-11-26 | 建立總覽、驗收表、里程碑與待決策清單 | 根據 `PROJECT_PLAN.md` 初稿及初步審閱 |
 | 2026-11-26 | 明確記錄 Vikunja 內建註冊／登入與公開註冊待決策事項 | [Vikunja 設定文件](https://vikunja.io/docs/config-options/) |
-| 2026-11-26 | 改採成本優先的公開 Fargate 網路方案，補充安全及費用驗收 | [PROJECT_PLAN.md](PROJECT_PLAN.md)、[架構分圖](diagrams/README.md) |
+| 2026-11-26 | 改採成本優先的公開 Fargate 網路方案，補充安全及費用驗收 | [PROJECT_PLAN.md](PROJECT_PLAN.md)、[架構分圖](../diagrams/README.md) |
 | 2026-11-27 | 將三個月按需展示策略定為現行標準，更新五張分圖並建立完成排程 | [展示環境方案](AWS_DEMO_RESOURCE_PLAN.md)、[排程表](PROJECT_SCHEDULE.md) |
 | 2026-11-27 | 統一文件用語，明確界定任務檔案上傳與目前網路方案 | 使用者回饋對外文件須能獨立理解 |
 | 2026-11-27 | 依技術審查修正圖 02–05、註冊政策與完成排程 | 兩 AZ 的實際子網、PR 保護與映像掃描、state 箭頭、告警來源及 RDS 還原流程 |
