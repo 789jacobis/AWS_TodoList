@@ -58,7 +58,7 @@ Task 未來雖有 Public IP，仍不能由網際網路直接連其應用埠。�
 - **部署權限**：只可向本專題 ECR Repository 推送映像、註冊指定 task family、更新指定 ECS Service，以及把本專題兩個 Task Role 傳給 ECS。`ecr:GetAuthorizationToken` 與 `ecs:DescribeTaskDefinition` 因 API 權限模型使用 `Resource = "*"`；其餘資源盡量限到 ARN。M4 使用實際 GitHub Actions 後再核對是否需要調整動作權限。部署 Role **沒有 S3 Terraform state 權限**。
 - **映像版本**：ECR 標籤不可覆寫，符合以 Commit SHA 固定映像的方向；M4 Workflow 重跑同一 Commit 時，須先判斷該標籤／digest 是否已存在，避免重複推送失敗。保留可回滾版本，清理舊映像前先核對引用關係。
 - **ECS 權限**：Execution Role 掛 AWS 的 ECR／CloudWatch 基本政策，另外只可讀兩個指定 SSM Parameter ARN；Task Role 暫無應用程式 AWS API 權限。若之後選客戶管理 KMS key，須另設解密權限並重新估費。
-- **SSM 機密**：Foundation 不建立 SecureString 值，只預留名稱和 IAM ARN。日後獲准建立資源時人工建立 Standard SecureString，將值留在 AWS；RDS 密碼與 Vikunja 密鑰不進 Terraform state。Runtime 使用 SSM 及 write-only RDS 欄位的方案仍待實作驗證。
+- **SSM 機密**：Foundation 不建立 SecureString 值，只預留名稱和 IAM ARN。日後獲准建立資源時人工建立 Standard SecureString，將值留在 AWS；RDS 密碼與 Vikunja 密鑰不進 Terraform state。Runtime 已宣告以 ephemeral SSM 讀取密碼及 RDS write-only 欄位，通過本機 `validate`；AWS 行為仍待實測，詳見[步驟 3](M3_STEP3_RUNTIME.md)。
 - **State 權限**：Bootstrap backend 的操作者必須先有 S3 bucket／state key／`.tflock` 所需權限。這個既有身分由操作者管理，不能靠 Foundation 自己尚未建立的 Role 取得初始 backend 權限。`terraform_remote_state` 讀取 output 也代表能讀取整份 Foundation state；只讓受信任的 Terraform 操作者使用。詳細權限與本機 Bootstrap state 備份順序見 [步驟 1 文件](M3_STEP1_TERRAFORM_LAYOUT.md)。
 - **RDS 快照**：Foundation 只建 DB Subnet Group 和 DB SG，**不管理 DB Instance 或快照**。正式 DB 在 Runtime；唯一手動快照不得納入可整層 `destroy` 的 Runtime state。首次刪除 DB 前須完成隔離還原與資料檢查。
 

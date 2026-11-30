@@ -1,0 +1,9 @@
+# Copy to terraform.tfvars after Bootstrap and Foundation exist.
+# Placeholder values intentionally fail validation until replaced.
+state_bucket_name       = "REPLACE_WITH_STATE_BUCKET"
+public_hostname         = "REPLACE_WITH_VALIDATED_DNS_NAME"
+initial_image_digest    = "REPLACE_WITH_SCANNED_ECR_DIGEST"
+postgres_engine_version = "REPLACE_WITH_ORDERABLE_POSTGRES_17_VERSION"
+
+# Set only when restoring a previously verified manual snapshot.
+restore_snapshot_identifier = null

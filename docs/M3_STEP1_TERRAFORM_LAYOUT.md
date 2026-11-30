@@ -1,6 +1,6 @@
 # M3 步驟 1：Terraform 分層與計費檢查
 
-> 狀態：M3 步驟 1 的本機分層與驗證已完成；Foundation 資源宣告已在[步驟 2](M3_STEP2_FOUNDATION.md)補上，Runtime 仍待實作。尚未執行 `terraform plan`／`apply`，也沒有建立 AWS 資源。
+> 狀態：M3 步驟 1 的本機分層與驗證已完成；Foundation 資源宣告見[步驟 2](M3_STEP2_FOUNDATION.md)，Runtime 資源宣告見[步驟 3](M3_STEP3_RUNTIME.md)。尚未執行 `terraform plan`／`apply`，也沒有建立 AWS 資源。
 
 ## 為什麼分成三個 root
 
@@ -12,14 +12,14 @@
 | `infra/foundation` | S3 `aws-todolist/foundation.tfstate` | VPC、兩個 AZ 各一個 Public／Private Subnet、IGW／路由、Security Group、DB Subnet Group、ECR、ECS Cluster、必要 IAM／GitHub OIDC、機密參數的名稱與讀取權限；不將機密值寫入 state | 保留，讓下次開站可沿用 |
 | `infra/runtime` | S3 `aws-todolist/runtime.tfstate` | ALB／Listener／Target Group、ECS Service／Task Definition、一個 Public IP Task、私有 Single-AZ RDS、展示期間的 CloudWatch／SNS；需要時從指定手動快照建立新 RDS | 完成資料安全檢查後才清理 |
 
-步驟 1 起初只寫了 `bootstrap` 的 S3 定義及三個 root 的版本／backend 設定；步驟 2 已加入 Foundation 資源宣告，Runtime **仍無資源宣告**。目前的 `validate` 只證明本機語法與 Provider schema 檢查通過，不能代表 VPC、ECS 或 RDS 已建立或可正常運行。S3 backend 使用 `use_lockfile = true`，不建立 DynamoDB 鎖定表。Bucket 名稱在 `init` 時提供，不把帳號專屬名稱寫入公開程式庫。
+步驟 1 起初只寫了 `bootstrap` 的 S3 定義及三個 root 的版本／backend 設定；步驟 2、3 分別加入 Foundation 與 Runtime 資源宣告。目前的 `validate` 只證明本機語法與 Provider schema 檢查通過，不能代表 VPC、ECS 或 RDS 已建立或可正常運行。S3 backend 使用 `use_lockfile = true`，不建立 DynamoDB 鎖定表。Bucket 名稱在 `init` 時提供，不把帳號專屬名稱寫入公開程式庫。
 
 ## 資源關係與後續介面
 
 1. `bootstrap` 建立 state bucket 後，先備份其本機 state，再分別初始化 `foundation` 和 `runtime` 的 S3 backend。現在尚未建立 bucket，也尚無可備份的 bootstrap state。
 2. `foundation` 將 VPC／Subnet／Security Group／ECR／Cluster 等必要 ID 輸出給 `runtime`。若使用 `terraform_remote_state` 讀取這些非機密 output，**讀取者仍可存取整份 foundation state**；output 不含密碼並不等於 state 權限被限制。Foundation state 不存機密值，且只讓受信任的 Terraform 操作者讀取；GitHub 應用部署 Role 不授予 state bucket 讀取權。若後續需讓不同角色只讀取資源 ID，改用 AWS data source 或其他非機密設定來源。
 3. `runtime` 的 ALB 跨兩個 Public Subnet；目前只運行一個 Fargate Task，在 Public Subnet 取得 Public IP。Task 的應用埠只接受 ALB Security Group。RDS 使用兩個 Private Subnet 組成 DB Subnet Group，但 DB Instance 是 Single-AZ，不宣稱跨 AZ 故障切換。第一版不建 NAT Gateway 或 Interface VPC Endpoint。
-4. GitHub Actions 負責應用映像及已部署的 Task Definition 版本；Terraform 負責 ECS Service 的基礎設定。後續在 Service 的 `task_definition` 欄位實作 `ignore_changes`，並於 M4 實測再次 `apply` 不會退回舊版。重建運行層時要先指定已掃描的 ECR 映像 digest。
+4. GitHub Actions 負責應用映像及已部署的 Task Definition 版本；Terraform 負責 ECS Service 的基礎設定。Runtime 已在 Service 的 `task_definition` 欄位寫入 `ignore_changes`，仍需於 M4 實測再次 `apply` 不會退回舊版。重建運行層時要先指定已掃描的 ECR 映像 digest。
 5. RDS 登入密碼與 Vikunja 應用密鑰預計分別放在 SSM Parameter Store Standard SecureString。Terraform 只管理固定參數名稱／ARN 的引用及最小 IAM 權限；機密值如何建立與更新，依下方「機密管理」執行。
 6. HTTPS 仍是公開展示門檻。現在可撰寫 Foundation 網路與權限的 Terraform 程式；日後取得建立資源的授權後，也可先部署不提供公開登入的基礎層。免費子網域的 DNS 控制與 ACM 驗證尚待 M3 實測；憑證簽發及瀏覽器 HTTPS 未通過前，不公開登入或開放註冊。
 
@@ -33,13 +33,13 @@
 
 - `sensitive = true` 只遮蔽部分命令列輸出，**不保證值不進 state**。一般 `aws_ssm_parameter.value` 即使類型為 SecureString，明文仍可能留在 Terraform state；`aws_db_instance.password` 也是如此。因此不使用這兩個一般欄位傳遞實際密碼，也不把密碼放進 `tfvars`、output、GitHub Repository 或日誌。
 - **目前選定的低成本做法**：在日後獲准建立 AWS 資源時，人工建立兩個 SSM **Standard SecureString**（RDS 密碼與 Vikunja 應用密鑰）；記錄參數名稱、ARN、建立者及更新程序，值本身不進文件或 Git。Foundation Terraform 定義引用這些固定 ARN 的 IAM 權限，**不管理參數值**；這是有意記錄的 Terraform 管理範圍例外，不把手動建立說成 IaC 已完成。
-- Runtime 設計階段驗證：Terraform 1.17／目前 AWS Provider 可用 ephemeral SSM 讀取密碼，再送入 RDS 的 `password_wo`（write-only），不將密碼保存到 plan／state；從快照還原時確認密碼沿用與參數一致。執行 Runtime Terraform 的操作者需有讀取該參數的權限。ECS Task Definition 的 `secrets` 只記錄 SSM 參數 ARN，Task Execution Role 僅對指定參數給 `ssm:GetParameters`；若使用客戶管理的 KMS key，另評估 `kms:Decrypt` 與費用。這套做法在 Runtime 實作前仍須以本機設定驗證和 AWS 實測確認，不能因文字規劃就宣稱完成。
+- Runtime 已宣告以 ephemeral SSM 讀取密碼，再送入 RDS 的 `password_wo`（write-only），避免密碼保存到 plan／state；尚待 AWS 實測確認。從快照還原時須確認密碼沿用與參數一致。執行 Runtime Terraform 的操作者需有讀取該參數的權限。ECS Task Definition 的 `secrets` 只記錄 SSM 參數 ARN，Task Execution Role 僅對指定參數給 `ssm:GetParameters`；若使用客戶管理的 KMS key，另評估 `kms:Decrypt` 與費用。
 
 ## RDS 快照的 Terraform 管理邊界
 
-正式 RDS DB Instance 屬於 Runtime；**手動快照不放入 Runtime state**，也不讓 `runtime destroy` 管理唯一備份。隔離還原測試 DB 使用不同識別碼與獨立 state。Runtime 後續須提供明確的快照識別碼輸入，讓重新開站可以從已核對的手動快照建立新 DB，並記錄新 Endpoint。
+正式 RDS DB Instance 屬於 Runtime；**手動快照不放入 Runtime state**，也不讓 `runtime destroy` 管理唯一備份。隔離還原測試 DB 使用不同識別碼與獨立 state。Runtime 已提供選用的快照識別碼輸入，讓重新開站可以從已核對的手動快照建立新 DB，並記錄新 Endpoint；實際還原尚待驗證。
 
-`terraform destroy` 本身不會檢查會員與任務是否已成功還原，不能只靠「快照在另一個 state」作為刪除許可。首次刪除原 DB 前，必須完成下方隔離還原門檻；後續每次關站仍須確認最新快照可用並審查 destroy plan。Runtime 實作時評估 RDS deletion protection 及受控解除程序；不可預設 `skip_final_snapshot` 的值就足以保護資料。AWS 手動快照在刪除 DB 後仍會保留，但會持續占用儲存費。
+`terraform destroy` 本身不會檢查會員與任務是否已成功還原，不能只靠「快照在另一個 state」作為刪除許可。首次刪除原 DB 前，必須完成下方隔離還原門檻；後續每次關站仍須確認最新快照可用並審查 destroy plan。Runtime 已預設 RDS deletion protection，解除時必須單獨審查；`skip_final_snapshot` 不會替你保留資料。AWS 手動快照在刪除 DB 後仍會保留，但會持續占用儲存費。
 
 ## 哪些資源何時計費
 
@@ -101,7 +101,7 @@ $tf = '.\.tools\terraform-1.17.1\terraform.exe'
 
 ## 下一步交付與停止點
 
-本節原定的 Foundation 資源宣告與本機 `fmt`／`validate` 已完成，逐檔用途及預計資源見 [M3 步驟 2](M3_STEP2_FOUNDATION.md)。**沒有建立 RDS、ALB、運行中的 Task、NAT Gateway、Interface VPC Endpoint 或其他計畫外計費資源**；也未執行 `plan`／`apply`。下一個停止點是檢視 Foundation 程式碼及資源清單，再決定是否執行 `plan` 或 `apply`。
+Foundation 與 Runtime 的本機資源宣告已完成，逐檔用途見 [M3 步驟 2](M3_STEP2_FOUNDATION.md)和[步驟 3](M3_STEP3_RUNTIME.md)。**沒有建立 RDS、ALB、運行中的 Task、NAT Gateway、Interface VPC Endpoint 或其他計畫外計費資源**；也未執行 `plan`／`apply`。下一個停止點是核對 OIDC 與 HTTPS 等外部前置條件、審查程式碼與資源清單，再決定是否執行 `plan` 或 `apply`。
 
 ## 參考
 

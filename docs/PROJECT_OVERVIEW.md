@@ -2,7 +2,7 @@
 
 > 專題：AWS 容器化任務管理系統與 CI/CD 自動化部署平台  
 > 用途：雲端工程師線上課程作業、轉職作品集  
-> 狀態：M1、M2 本機驗證完成，M3 步驟 2 Foundation 宣告完成；尚未建立 AWS 資源
+> 狀態：M1、M2 本機驗證完成，M3 步驟 2 Foundation 與步驟 3 Runtime 宣告完成；尚未建立 AWS 資源
 > 最後更新：2026-11-30
 > 詳細計畫：[PROJECT_PLAN.md](PROJECT_PLAN.md)；排程：[PROJECT_SCHEDULE.md](PROJECT_SCHEDULE.md)；分圖架構：[diagrams/README.md](../diagrams/README.md)
 
@@ -25,7 +25,7 @@
 | 對外入口 | Public ALB；免費第三方子網域 + ACM 憑證 + 443 HTTPS Listener 為預選方案 | M0 已評估，M3 實測 | 免費 DNS 是否允許 ACM 驗證、ALB 重建後 CNAME 更新；見 [M0 決策](M0_TECH_DECISIONS.md) |
 | 資料庫 | Private Subnet 中不公開的 RDS for PostgreSQL，保存會員與任務資料 | 方案已定，未實作 | DB Subnet Group、Task 專用連線、容器更新後資料仍在 |
 | 網路出口 | 目前方案無 NAT Gateway、無 Interface VPC Endpoint | 方案已定，未實作 | Public IP、Internet Gateway、路由與 Task 出站連線 |
-| 基礎架構 | Terraform 管理 AWS 基礎設定；Actions 管理應用 Task Definition 版本；分層 state | 分工已定，Foundation 宣告通過本機驗證；Runtime 與 AWS 實測未做 | `ignore_changes = [task_definition]` 防止 apply 回退；M4 實測；見 [M0 決策](M0_TECH_DECISIONS.md) |
+| 基礎架構 | Terraform 管理 AWS 基礎設定；Actions 管理應用 Task Definition 版本；分層 state | 分工已定，Foundation 與 Runtime 宣告通過本機驗證；AWS 實測未做 | `ignore_changes = [task_definition]` 已寫入，防止 apply 回退的效果仍待 M4 實測；見 [Runtime 說明](M3_STEP3_RUNTIME.md) |
 | CI/CD | Public GitHub Repository + Active Ruleset + Actions／OIDC／ECR／ECS | 決策已定，尚未設定 | PR 必過測試與安全檢查；合併後掃描實際部署映像，通過才部署 |
 | 安全檢查 | 依賴／映像掃描，明訂阻擋門檻 | 待決策 | 掃描工具、嚴重度門檻、例外處理 |
 | 監控與復原 | CloudWatch + SNS；ECS 健康檢查及回滾 | 規劃中 | 選定實際指標來源與可重現告警；若以日誌告警，先經 Metric Filter 轉換 |
@@ -47,7 +47,7 @@
 | G | 安全檢查 | 掃描報告可讀；不合門檻時阻止部署 | 掃描結果、門檻設定、阻擋紀錄 | 未開始 |
 | H | 異常告警 | 可重現異常使告警進入 ALARM 並通知 | 指標、告警歷史、通知紀錄 | 未開始 |
 | I | 部署後復原 | 失敗版本未通過健康檢查，服務回到可用版本 | 部署事件、健康檢查、復原後存取 | 未開始 |
-| J | Terraform | 主要資源可規劃、建立、修改及清理；保留層、運行層與快照策略可重現 | `fmt`／`validate`／`plan`、apply、快照及清理紀錄 | 進行中（Foundation 程式碼與本機檢查完成；plan／AWS 實測未做） |
+| J | Terraform | 主要資源可規劃、建立、修改及清理；保留層、運行層與快照策略可重現 | `fmt`／`validate`／`plan`、apply、快照及清理紀錄 | 進行中（Foundation、Runtime 程式碼與本機檢查完成；plan／AWS 實測未做） |
 
 > 證據存放位置與格式待 Git 儲存庫建立時決定。公開作品集中的截圖與日誌須先移除密碼、Token、帳號等敏感資料。
 
@@ -60,7 +60,7 @@
 | M0：定案與技術審查 | 固定 Vikunja 版本；確認授權、HTTPS 低成本路線、Public Repository、Terraform／Actions 分工與手動還原門檻 | 技術決策已記錄；免費 DNS 與課程細則留待實測／外部確認 | 無 | 已完成規劃，外部驗證待 M3 |
 | M1：本機基線 | 取得上游原始碼；Compose + PostgreSQL；確認建置及測試指令 | 驗收 A、C 的本機部分通過 | M0 | 已驗證；M2 工具鏈與 M6 作品集截圖另待補 |
 | M2：測試案例 | 選一條現有業務規則；建立可重現的失敗及修復案例 | 本機可重現兩種測試結果 | M1 | 已驗證：建立任務時拒絕空白標題；失敗及修復紀錄見 [M2 測試案例](M2_TEST_CASE.md) |
-| M3：AWS 基礎架構 | Terraform 定義兩個 Public Subnet、兩個 Private Subnet、IGW、ALB、公開 Fargate、私有 RDS、SG、ECR、IAM 與日誌；實作並驗證 HTTPS；不建立 NAT／Interface Endpoint；首次刪除 RDS 前手動驗證快照還原、端點更新與 state | `plan` 可審查，HTTPS 與最小部署通過 B、C 及直接存取阻擋測試；刪除原 RDS 前還原演練通過 | M0、M1 | [步驟 1 分層](M3_STEP1_TERRAFORM_LAYOUT.md)、[步驟 2 Foundation](M3_STEP2_FOUNDATION.md) 本機完成；plan／apply 未做 |
+| M3：AWS 基礎架構 | Terraform 定義兩個 Public Subnet、兩個 Private Subnet、IGW、ALB、公開 Fargate、私有 RDS、SG、ECR、IAM 與日誌；實作並驗證 HTTPS；不建立 NAT／Interface Endpoint；首次刪除 RDS 前手動驗證快照還原、端點更新與 state | `plan` 可審查，HTTPS 與最小部署通過 B、C 及直接存取阻擋測試；刪除原 RDS 前還原演練通過 | M0、M1 | [步驟 1 分層](M3_STEP1_TERRAFORM_LAYOUT.md)、[步驟 2 Foundation](M3_STEP2_FOUNDATION.md)、[步驟 3 Runtime](M3_STEP3_RUNTIME.md) 本機完成；plan／apply 未做 |
 | M4：CI/CD 與安全 | PR 必過檢查與合併限制；合併後掃描實際部署映像；OIDC、映像推送與自動部署 | D、E、F、G 通過 | M2、M3 | 未開始 |
 | M5：監控與復原 | 確認告警指標來源；告警通知、健康檢查、部署失敗及回滾示範；重複人工關站還原程序 | H、I 通過；手動資料還原紀錄可重現 | M3、M4 | 未開始 |
 | M6：作品集交付 | README、架構圖、操作與排障紀錄、成本及清理指令 | 2027-01-23 前 A–J 證據齊全，文件可供他人重現 | M1–M5 | 未開始 |
