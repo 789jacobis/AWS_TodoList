@@ -1,0 +1,5 @@
+# Copy to terraform.tfvars after the public GitHub repository exists.
+# New repositories may use immutable owner/repository IDs in the OIDC sub.
+# Example shape: repo:OWNER@123/REPO@456:ref:refs/heads/main
+# This deliberate placeholder fails validation until replaced with a verified claim.
+github_oidc_subject = "REPLACE_WITH_EXACT_GITHUB_OIDC_SUBJECT"

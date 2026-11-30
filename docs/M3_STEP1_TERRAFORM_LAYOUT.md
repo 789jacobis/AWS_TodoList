@@ -1,6 +1,6 @@
 # M3 步驟 1：Terraform 分層與計費檢查
 
-> 狀態：M3 步驟 1 的本機分層與驗證已完成；本次補充下一步的安全與清理規則。`foundation`、`runtime` 尚無 AWS 資源宣告；尚未執行 `terraform plan`／`apply`，也沒有建立 AWS 資源。
+> 狀態：M3 步驟 1 的本機分層與驗證已完成；Foundation 資源宣告已在[步驟 2](M3_STEP2_FOUNDATION.md)補上，Runtime 仍待實作。尚未執行 `terraform plan`／`apply`，也沒有建立 AWS 資源。
 
 ## 為什麼分成三個 root
 
@@ -12,7 +12,7 @@
 | `infra/foundation` | S3 `aws-todolist/foundation.tfstate` | VPC、兩個 AZ 各一個 Public／Private Subnet、IGW／路由、Security Group、DB Subnet Group、ECR、ECS Cluster、必要 IAM／GitHub OIDC、機密參數的名稱與讀取權限；不將機密值寫入 state | 保留，讓下次開站可沿用 |
 | `infra/runtime` | S3 `aws-todolist/runtime.tfstate` | ALB／Listener／Target Group、ECS Service／Task Definition、一個 Public IP Task、私有 Single-AZ RDS、展示期間的 CloudWatch／SNS；需要時從指定手動快照建立新 RDS | 完成資料安全檢查後才清理 |
 
-目前只寫好 `bootstrap` 的 S3 定義及三個 root 的版本／backend 設定；`foundation` 和 `runtime` **尚無資源宣告**，因此它們的 `validate` 通過只能證明設定語法有效，不能代表 VPC、ECS 或 RDS 已完成。S3 backend 使用 `use_lockfile = true`，不建立 DynamoDB 鎖定表。Bucket 名稱在 `init` 時提供，不把帳號專屬名稱寫入公開程式庫。
+步驟 1 起初只寫了 `bootstrap` 的 S3 定義及三個 root 的版本／backend 設定；步驟 2 已加入 Foundation 資源宣告，Runtime **仍無資源宣告**。目前的 `validate` 只證明本機語法與 Provider schema 檢查通過，不能代表 VPC、ECS 或 RDS 已建立或可正常運行。S3 backend 使用 `use_lockfile = true`，不建立 DynamoDB 鎖定表。Bucket 名稱在 `init` 時提供，不把帳號專屬名稱寫入公開程式庫。
 
 ## 資源關係與後續介面
 
@@ -25,9 +25,9 @@
 
 ## State 存取與 Bootstrap 備份
 
-- **目前已寫入程式碼、尚未部署**：Bootstrap bucket 宣告版本控制、AES256 伺服器端加密及四項 S3 Block Public Access；`force_destroy = false`、`prevent_destroy = true`。這些設定不會保護尚未建立的 bucket，也不能取代 IAM 權限審查。
+- **目前已寫入程式碼、尚未部署**：Bootstrap bucket 宣告版本控制、AES256 伺服器端加密、四項 S3 Block Public Access，以及拒絕非 TLS 存取的 bucket policy；`force_destroy = false`、`prevent_destroy = true`。這些設定不會保護尚未建立的 bucket，也不能取代 IAM 權限審查。
 - **IAM 邊界**：執行 Bootstrap／Foundation／Runtime Terraform 的操作者需有各自所需的 AWS API 權限；S3 backend 只給受信任的 Terraform 操作者使用。對 bucket 授予必要的 `s3:ListBucket`，對各 state key 授予 `s3:GetObject`、`s3:PutObject`；啟用 `use_lockfile` 時，對對應 `.tflock` 物件另授予 `s3:GetObject`、`s3:PutObject`、`s3:DeleteObject`。`DeleteObject` 不需授予 state 物件。Foundation 與 Runtime 的 key 分開授權，GitHub OIDC 應用部署 Role 不讀寫 Terraform state。Bootstrap 剛建立 bucket 時，IAM 權限可能需要由現有操作者先取得；不能依賴尚未建立的 Foundation Role 來建立 Foundation 自己的 backend。
-- **傳輸與本機資料**：下一步檢查是否以 bucket policy 拒絕非 TLS 存取；目前 `infra/bootstrap/` 尚未宣告這項 policy。S3 端加密不會自動加密電腦上的 `terraform.tfstate`。日後首次 Bootstrap `apply` 成功後，立即將本機 state 複製到**專案與 Git 以外、受作業系統加密及權限保護**的位置，核對備份檔雜湊，並記錄還原到隔離目錄的做法。每次修改 Bootstrap 後更新備份；不得把 state、備份或憑證提交到公開 Repository。此程序尚未執行，也尚未驗證還原。
+- **傳輸與本機資料**：`infra/bootstrap/main.tf` 已補上拒絕非 TLS 存取的 bucket policy 宣告，尚未在 AWS 驗證。S3 端加密不會自動加密電腦上的 `terraform.tfstate`。日後首次 Bootstrap `apply` 成功後，立即將本機 state 複製到**專案與 Git 以外、受作業系統加密及權限保護**的位置，核對備份檔雜湊，並記錄還原到隔離目錄的做法。每次修改 Bootstrap 後更新備份；不得把 state、備份或憑證提交到公開 Repository。此程序尚未執行，也尚未驗證還原。
 
 ## 機密管理：避免明文進入 Terraform State
 
@@ -101,7 +101,7 @@ $tf = '.\.tools\terraform-1.17.1\terraform.exe'
 
 ## 下一步交付與停止點
 
-下一步只完成 Foundation 的資源宣告：VPC、四個 Subnet、IGW／路由、ALB／Task／RDS 的 Security Group、DB Subnet Group、ECR、ECS Cluster，以及需要的 IAM／GitHub OIDC 與非機密 outputs。同步核對上述 S3 權限、機密參數 ARN、快照邊界；**不在 Foundation 建立 RDS、ALB、運行中的 Task、NAT Gateway、Interface VPC Endpoint 或其他計畫外計費資源**。完成後執行本機 `fmt`／`validate`，逐檔說明用途與預計建立的 AWS 資源，供使用者檢視，再決定是否執行 `plan` 或 `apply`。現在不執行這兩個指令，也不建立 AWS 資源。
+本節原定的 Foundation 資源宣告與本機 `fmt`／`validate` 已完成，逐檔用途及預計資源見 [M3 步驟 2](M3_STEP2_FOUNDATION.md)。**沒有建立 RDS、ALB、運行中的 Task、NAT Gateway、Interface VPC Endpoint 或其他計畫外計費資源**；也未執行 `plan`／`apply`。下一個停止點是檢視 Foundation 程式碼及資源清單，再決定是否執行 `plan` 或 `apply`。
 
 ## 參考
 
