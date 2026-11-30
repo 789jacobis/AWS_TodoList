@@ -26,7 +26,7 @@
 | 資料庫 | Private Subnet 中不公開的 RDS for PostgreSQL，保存會員與任務資料 | 方案已定，未實作 | DB Subnet Group、Task 專用連線、容器更新後資料仍在 |
 | 網路出口 | 目前方案無 NAT Gateway、無 Interface VPC Endpoint | 方案已定，未實作 | Public IP、Internet Gateway、路由與 Task 出站連線 |
 | 基礎架構 | Terraform 管理 AWS 基礎設定；Actions 管理應用 Task Definition 版本；分層 state | 分工已定，Foundation 與 Runtime 宣告通過本機驗證；AWS 實測未做 | `ignore_changes = [task_definition]` 已寫入，防止 apply 回退的效果仍待 M4 實測；見 [Runtime 說明](M3_STEP3_RUNTIME.md) |
-| CI/CD | Public GitHub Repository + Active Ruleset + Actions／OIDC／ECR／ECS | 決策已定，尚未設定 | PR 必過測試與安全檢查；合併後掃描實際部署映像，通過才部署 |
+| CI/CD | Public GitHub Repository + Active Ruleset + Actions／OIDC／ECR／ECS | Public 儲存庫已建立並推送；OIDC subject 已核對；Ruleset 與正式 CI/CD 尚未設定 | PR 必過測試與安全檢查；合併後掃描實際部署映像，通過才部署 |
 | 安全檢查 | 依賴／映像掃描，明訂阻擋門檻 | 待決策 | 掃描工具、嚴重度門檻、例外處理 |
 | 監控與復原 | CloudWatch + SNS；ECS 健康檢查及回滾 | 規劃中 | 選定實際指標來源與可重現告警；若以日誌告警，先經 Metric Filter 轉換 |
 

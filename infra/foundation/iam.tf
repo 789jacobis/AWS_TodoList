@@ -52,12 +52,10 @@ resource "aws_iam_role" "ecs_task" {
   tags = local.common_tags
 }
 
-# Account-wide OIDC provider. Import it before apply if it already exists.
-resource "aws_iam_openid_connect_provider" "github" {
-  url            = "https://token.actions.githubusercontent.com"
-  client_id_list = ["sts.amazonaws.com"]
-
-  tags = local.common_tags
+# Account-wide GitHub OIDC provider already exists; do not take ownership
+# of a shared identity provider in this project state.
+data "aws_iam_openid_connect_provider" "github" {
+  url = "https://token.actions.githubusercontent.com"
 }
 
 resource "aws_iam_role" "github_deploy" {
@@ -66,7 +64,7 @@ resource "aws_iam_role" "github_deploy" {
     Version = "2012-10-17"
     Statement = [{
       Effect    = "Allow"
-      Principal = { Federated = aws_iam_openid_connect_provider.github.arn }
+      Principal = { Federated = data.aws_iam_openid_connect_provider.github.arn }
       Action    = "sts:AssumeRoleWithWebIdentity"
       Condition = {
         StringEquals = {
@@ -76,6 +74,13 @@ resource "aws_iam_role" "github_deploy" {
       }
     }]
   })
+
+  lifecycle {
+    precondition {
+      condition     = contains(data.aws_iam_openid_connect_provider.github.client_id_list, "sts.amazonaws.com")
+      error_message = "The existing GitHub OIDC provider must allow sts.amazonaws.com."
+    }
+  }
 
   tags = local.common_tags
 }

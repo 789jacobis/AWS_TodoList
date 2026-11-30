@@ -101,7 +101,7 @@ $tf = '.\.tools\terraform-1.17.1\terraform.exe'
 
 ## 下一步交付與停止點
 
-Foundation 與 Runtime 的本機資源宣告已完成，逐檔用途見 [M3 步驟 2](M3_STEP2_FOUNDATION.md)和[步驟 3](M3_STEP3_RUNTIME.md)。**沒有建立 RDS、ALB、運行中的 Task、NAT Gateway、Interface VPC Endpoint 或其他計畫外計費資源**；也未執行 `plan`／`apply`。下一個停止點是核對 OIDC 與 HTTPS 等外部前置條件、審查程式碼與資源清單，再決定是否執行 `plan` 或 `apply`。
+Foundation 與 Runtime 的本機資源宣告已完成，逐檔用途見 [M3 步驟 2](M3_STEP2_FOUNDATION.md)和[步驟 3](M3_STEP3_RUNTIME.md)。GitHub OIDC subject 與既有 AWS Provider 已核對。**沒有建立 RDS、ALB、運行中的 Task、NAT Gateway、Interface VPC Endpoint 或其他計畫外計費資源**；也未執行 `plan`／`apply`。下一個停止點是核對 HTTPS 等其餘外部前置條件、審查程式碼與資源清單，再決定是否執行 `plan` 或 `apply`。
 
 ## 參考
 

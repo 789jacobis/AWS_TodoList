@@ -28,7 +28,7 @@ Runtime 程式目前宣告 **8 個 AWS 資源實例**：一個 ALB、一個 Targ
 
 ## 未來 `plan`／部署前要準備
 
-1. Bootstrap bucket 和 Foundation state／資源已存在，Terraform 操作者可讀取兩個 state key、相關 AWS 服務與兩個 SSM 參數。帳戶中既有的 GitHub OIDC Provider 與實際 Repository subject 仍需在 Foundation 上線前核對。
+1. Bootstrap bucket 和 Foundation state／資源已存在，Terraform 操作者可讀取兩個 state key、相關 AWS 服務與兩個 SSM 參數。既有 GitHub OIDC Provider 和 Repository subject 已於 2026-11-30 唯讀核對，結果見[步驟 2](M3_STEP2_FOUNDATION.md)；Foundation 資源仍未建立。
 2. 免費子網域必須可控制 DNS 驗證記錄，東京區域 ACM 憑證已簽發，且憑證的網域與 `public_hostname` 一致。Runtime 在 `plan` 查找 `ISSUED` 憑證；ALB 建立後，將子網域 CNAME 指到新的 ALB DNS，並實測瀏覽器憑證和 HTTPS。若免費 DNS 或憑證不可用，就停止公開登入展示；不要把 HTTP 當作替代入口。
 3. 手動建立 `/aws-todolist/demo/db-password` 與 `/aws-todolist/demo/vikunja-secret` 兩個 SSM Standard SecureString，值不進 Git、tfvars、一般 Terraform state 或日誌。建立新 DB 時，Runtime 以 ephemeral 讀取前者、以 write-only 欄位設定密碼；Task Definition 只保留參數 ARN。若日後旋轉 DB 密碼，需另行設計同步更新 RDS 與參數，不能只改 SSM 值。
 4. Foundation ECR Repository 已有**經測試與安全掃描通過**的映像。`initial_image_digest` 必須是該映像的 SHA256 digest。Runtime 在 `plan` 可確認 digest 存在，**不會檢查掃描結果是否合格**；掃描品質閘門屬 M4，初次部署前仍要人工核對報告。
@@ -50,7 +50,7 @@ Terraform 建立 ECS Cluster（Foundation）、Service 與**初始** Task Defini
 
 ALB、Public IPv4、Fargate Task、RDS Instance／儲存與 CloudWatch Logs 可能在 Runtime 存在期間計費；首次隔離還原時會短暫同時有兩個 RDS DB。手動快照、ECR 映像與 S3 state 在關站後仍可能有儲存費。本層不宣告 NAT Gateway、Interface VPC Endpoint 或 Multi-AZ DB。告警與 SNS 尚未宣告，依 M5 選定可重現的指標後補上，不能把 Log Group 誤稱已完成告警。
 
-本機 `fmt`／`validate` 只能檢查語法與 Provider schema，無法確認東京規格可用、DNS／ACM、VPC 路由、ECR 掃描結果、RDS 還原、應用健康、費用或回滾。下一步先檢視本層設計與輸入條件，再依原決策核對公開 GitHub OIDC subject 與帳戶既有 Provider；**此文件不授權執行 `plan`、`apply` 或建立 AWS 資源**。
+本機 `fmt`／`validate` 只能檢查語法與 Provider schema，無法確認東京規格可用、DNS／ACM、VPC 路由、ECR 掃描結果、RDS 還原、應用健康、費用或回滾。公開 GitHub OIDC subject 與帳戶既有 Provider 已核對；下一步先檢視本層設計與其餘輸入條件。**此文件不授權執行 `plan`、`apply` 或建立 AWS 資源**。
 
 ## 參考
 
