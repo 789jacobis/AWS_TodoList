@@ -9,3 +9,16 @@ __pycache__/
 app/frontend/node_modules/
 app/frontend/dist/
 app/cover.out
+
+# Local Terraform tooling, provider downloads, state and plans
+.tools/
+**/.terraform/
+**/terraform.tfstate
+**/terraform.tfstate.*
+**/terraform.tfstate.d/
+**/.terraform.tfstate.lock.info
+**/*.tfplan
+**/*.tfvars
+**/*.tfvars.json
+!**/*.tfvars.example
+**/crash.log
