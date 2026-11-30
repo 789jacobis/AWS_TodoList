@@ -38,7 +38,7 @@
 
 | ID | 驗收項目 | 通過條件 | 預計證據 | 進度 |
 |---|---|---|---|---|
-| A | 本機運行 | Compose 啟動；可註冊、登入、建立及查詢任務 | [M1 API 實測紀錄](M1_LOCAL_SETUP.md)、`tools/verify_local.py`；瀏覽器截圖待補 | 已驗證（API） |
+| A | 本機運行 | Compose 啟動；可註冊、登入、建立及查詢任務 | [M1 本機實測紀錄](M1_LOCAL_SETUP.md)、`tools/verify_local.py`；作品集截圖待補 | 已驗證（API 與瀏覽器） |
 | B | AWS 運行 | ECS 服務正常，可透過 ALB 存取；Task 公開 IP 不能直接進入應用程式埠；RDS 不公開 | 架構圖、路由／SG、服務狀態、正反向連線測試 | 未開始 |
 | C | 資料持久化 | 更新或替換應用容器後，既有會員仍可登入，任務資料仍存在 | [M1 本機重建驗證](M1_LOCAL_SETUP.md)；AWS RDS 部分待 M3 | 進行中（本機已驗證） |
 | D | 正常 CI/CD | 修改程式後，檢查、建置、推送、部署成功 | Commit SHA、Actions 執行紀錄、ECS 版本 | 未開始 |
@@ -58,8 +58,8 @@
 | 里程碑 | 主要工作 | 完成條件 | 依賴 | 進度 |
 |---|---|---|---|---|
 | M0：定案與技術審查 | 固定 Vikunja 版本；確認授權、HTTPS 低成本路線、Public Repository、Terraform／Actions 分工與手動還原門檻 | 技術決策已記錄；免費 DNS 與課程細則留待實測／外部確認 | 無 | 已完成規劃，外部驗證待 M3 |
-| M1：本機基線 | 取得上游原始碼；Compose + PostgreSQL；確認建置及測試指令 | 驗收 A、C 的本機部分通過 | M0 | 本機 API 基線已驗證；UI 操作與工具鏈待補 |
-| M2：測試案例 | 選一條現有業務規則；建立可重現的失敗及修復案例 | 本機可重現兩種測試結果 | M1 | 未開始 |
+| M1：本機基線 | 取得上游原始碼；Compose + PostgreSQL；確認建置及測試指令 | 驗收 A、C 的本機部分通過 | M0 | 已驗證；M2 工具鏈與 M6 作品集截圖另待補 |
+| M2：測試案例 | 選一條現有業務規則；建立可重現的失敗及修復案例 | 本機可重現兩種測試結果 | M1 | 已驗證：建立任務時拒絕空白標題；失敗及修復紀錄見 [M2 測試案例](M2_TEST_CASE.md) |
 | M3：AWS 基礎架構 | Terraform 定義兩個 Public Subnet、兩個 Private Subnet、IGW、ALB、公開 Fargate、私有 RDS、SG、ECR、IAM 與日誌；實作並驗證 HTTPS；不建立 NAT／Interface Endpoint；首次刪除 RDS 前手動驗證快照還原、端點更新與 state | `plan` 可審查，HTTPS 與最小部署通過 B、C 及直接存取阻擋測試；刪除原 RDS 前還原演練通過 | M0、M1 | 未開始 |
 | M4：CI/CD 與安全 | PR 必過檢查與合併限制；合併後掃描實際部署映像；OIDC、映像推送與自動部署 | D、E、F、G 通過 | M2、M3 | 未開始 |
 | M5：監控與復原 | 確認告警指標來源；告警通知、健康檢查、部署失敗及回滾示範；重複人工關站還原程序 | H、I 通過；手動資料還原紀錄可重現 | M3、M4 | 未開始 |
@@ -102,7 +102,8 @@ Terraform 在 M3 開始管理 AWS 主要資源；M1 的本機驗證不依賴 AWS
 
 - [x] 選定並固定 Vikunja v2.8.0 / Commit，記錄上游網址及 LICENSE。
 - [x] 依該版本確認 Compose 範例、必要環境變數與本機 API 操作；原始碼建置／上游測試工具鏈留待 M2。
-- [ ] 確認課程的明確交付要求、期限及可用 AWS 預算。
+- [ ] 確認課程老師的正式交付細則；目前已有 P3-1 題目描述，仍待確認關 0–3 的證據是否為必交。
+- [x] 確認期限及可用 AWS 預算；2026-11-27 已唯讀核對贈送額度、方案到期日與適用服務，並估算首次雙 RDS 還原演練的額外費用。帳戶財務數字以 AWS Billing 即時資料為準。
 - [x] 選定 AWS Region 與展示運行時段，粗估 Fargate、RDS、ALB、網路及保留資料費用；實作規格確定後再精算。
 - [x] 決定目前網路方案：Public ALB + Public Fargate／Public IP + Private RDS；不使用 NAT／Interface Endpoint。
 - [x] 評估低成本 HTTPS 路線並更新 D3；免費 DNS／ACM 實際簽發列為 M3 驗證門檻。

@@ -184,6 +184,19 @@ func TestTask_Create(t *testing.T) {
 		require.Error(t, err)
 		assert.True(t, IsErrTaskCannotBeEmpty(err))
 	})
+	t.Run("whitespace only title", func(t *testing.T) {
+		db.LoadAndAssertFixtures(t)
+		s := db.NewSession()
+		defer s.Close()
+
+		task := &Task{
+			Title:     " \t ",
+			ProjectID: 1,
+		}
+		err := task.Create(s, usr)
+		require.Error(t, err)
+		assert.True(t, IsErrTaskCannotBeEmpty(err))
+	})
 	t.Run("nonexistant project", func(t *testing.T) {
 		db.LoadAndAssertFixtures(t)
 		s := db.NewSession()

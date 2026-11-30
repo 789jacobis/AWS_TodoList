@@ -11,7 +11,7 @@
 1. 啟動 Docker Desktop，確認 `docker info` 可成功。
 2. 將 `.env.example` 複製為 `.env`，把兩項密碼改為各自產生的長隨機值。`.env` 不提交到公開 Repository。
 3. 在專案根目錄執行 `docker compose config --quiet`，再執行 `docker compose up -d`。
-4. 開啟 `http://localhost:3456/`，建立測試會員，登入並建立、修改、完成、刪除任務。這個 HTTP 網址僅供本機使用；AWS 公開展示須先完成 HTTPS。
+4. 開啟 `http://localhost:4567/`，建立測試會員，登入並建立、修改、完成、刪除任務。這個 HTTP 網址僅供本機使用；AWS 公開展示須先完成 HTTPS。
 
 ## 驗證資料保留
 
@@ -21,7 +21,9 @@
 
 ## 本機安全界線
 
-Vikunja 只綁定 `127.0.0.1:3456`，PostgreSQL 不對主機公開連接埠。Compose 啟用本機自行註冊，方便驗收；AWS 展示環境預設關閉，短暫驗收時才開啟。
+Vikunja 容器內仍使用 3456 埠，但只將主機的 `127.0.0.1:4567` 對應到它；PostgreSQL 不對主機公開連接埠。Compose 啟用本機自行註冊，方便驗收；AWS 展示環境預設關閉，短暫驗收時才開啟。
+
+2026-11-28：Windows 將 TCP 3407–3506 列為保留範圍，原主機埠 3456 因而無法綁定。改用當時未被占用且不在保留範圍的 4567；這不會改動資料庫 volume 或容器內部埠。若之後出現相同錯誤，先檢查 Windows 保留埠及目前占用情況，再選新的主機埠，並同步修改公開 URL 和本機驗證腳本。
 
 ## 待補實測紀錄
 
@@ -31,5 +33,6 @@ Vikunja 只綁定 `127.0.0.1:3456`，PostgreSQL 不對主機公開連接埠。Co
 | 兩容器啟動與健康檢查 | 通過（2026-11-27） | `docker compose ps`：PostgreSQL healthy；Vikunja 運行並綁定 `127.0.0.1:3456`；首頁 HTTP 200 |
 | 註冊、登入、任務 CRUD | 通過（2026-11-27，API） | `python tools/verify_local.py`：registration、login、project and task create/update/delete 均 OK |
 | 重建 Vikunja 後資料仍在 | 通過（2026-11-27，API） | 同一腳本：`--force-recreate vikunja` 後再次登入，原任務標題及完成狀態仍在 |
+| 瀏覽器註冊、登入與任務操作 | 通過（2026-11-27，UI） | 在 `localhost:3456` 建立本機測試會員、新增任務、登出後重新登入確認任務仍在，並標記任務完成；畫面擷取尚未存檔 |
 
-目前可在本機開啟 `http://localhost:3456/` 自行註冊並查看 UI。API 操作已驗證，人工瀏覽器操作與截圖尚未完成。Windows 已有 Node.js 24.17.0、pnpm 11.25.0；本機尚無 Go／Mage，且 Vikunja 前端宣告 pnpm 12.16.1。M2 修改原始碼與跑上游測試前，須安裝或使用可重現的相容工具鏈，並按 `app/AGENTS.md` 的測試方式執行。
+目前可在本機開啟 `http://localhost:4567/` 自行註冊並查看 UI。API 與瀏覽器主要操作已驗證；供作品集使用的畫面截圖尚未存檔。Windows 已有 Node.js 24.17.0、pnpm 11.25.0；本機尚無 Go／Mage，且 Vikunja 前端宣告 pnpm 12.16.1。上游規定後端測試透過 `mage test:web`、`mage test:feature` 或 `mage test:filter` 執行，前端建置腳本位於 `app/frontend/package.json`。M2 修改原始碼與跑上游測試前，須安裝或使用可重現的相容工具鏈，並按 `app/AGENTS.md` 的測試方式執行。

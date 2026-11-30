@@ -68,7 +68,7 @@ func validateRepeatAfter(repeatAfter int64) error {
 
 // validateTaskForCreation holds the model-level rules; the `valid:` tags are enforced at the API boundary only, sparing internal callers which just copy data.
 func validateTaskForCreation(t *Task) error {
-	if t.Title == "" {
+	if strings.TrimSpace(t.Title) == "" {
 		return ErrTaskCannotBeEmpty{}
 	}
 

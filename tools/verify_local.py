@@ -8,7 +8,7 @@ from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 
-BASE = "http://localhost:3456/api/v1"
+BASE = "http://localhost:4567/api/v1"
 
 
 def call(method, path, data=None, token=None):
