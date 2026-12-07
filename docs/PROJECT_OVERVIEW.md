@@ -2,8 +2,8 @@
 
 > 專題：AWS 容器化任務管理系統與 CI/CD 自動化部署平台  
 > 用途：雲端工程師線上課程作業、轉職作品集  
-> 狀態：M1、M2 本機驗證完成，M3 步驟 2 Foundation 與步驟 3 Runtime 宣告完成；尚未建立 AWS 資源
-> 最後更新：2026-11-30
+> 狀態：M1、M2 本機驗證完成；M3 Terraform 宣告、部署前檢查、免費 DNS 基本 CNAME 實測、首版自訂映像本機建置與人工掃描完成；尚未建立 AWS 資源
+> 最後更新：2026-12-06
 > 詳細計畫：[PROJECT_PLAN.md](PROJECT_PLAN.md)；排程：[PROJECT_SCHEDULE.md](PROJECT_SCHEDULE.md)；分圖架構：[diagrams/README.md](../diagrams/README.md)
 
 ## 1. 專題目標
@@ -22,12 +22,12 @@
 | 會員功能 | 使用 Vikunja 內建註冊與登入；AWS 展示環境平時關閉自行註冊，驗收時短暫開啟 | 政策已定，未實作 | 本機驗證註冊／登入；AWS 驗收時測試開啟、註冊、關閉；既有帳號仍可登入 |
 | 本機環境 | Docker Compose + PostgreSQL 17 | M1 已驗證 | 登入、任務 CRUD、重建容器後資料保留；見 [M1 本機說明](M1_LOCAL_SETUP.md) |
 | AWS 運行 | ECR + ECS Fargate；Task 在 Public Subnet 並指派 Public IP | 方案已定，未實作 | ALB 健康檢查、ECR／日誌／機密連線、Task 直接存取阻擋 |
-| 對外入口 | Public ALB；免費第三方子網域 + ACM 憑證 + 443 HTTPS Listener 為預選方案 | M0 已評估，M3 實測 | 免費 DNS 是否允許 ACM 驗證、ALB 重建後 CNAME 更新；見 [M0 決策](M0_TECH_DECISIONS.md) |
+| 對外入口 | Public ALB；Dynu 免費子網域 + ACM 憑證 + 443 HTTPS Listener 為預選方案 | Dynu 名稱與兩種 CNAME 已實測；ACM／HTTPS 未實作 | 實際 ACM 簽發、瀏覽器 HTTPS、ALB 重建後 CNAME 更新；見 [M3 部署前檢查](M3_PREFLIGHT_CHECK.md) |
 | 資料庫 | Private Subnet 中不公開的 RDS for PostgreSQL，保存會員與任務資料 | 方案已定，未實作 | DB Subnet Group、Task 專用連線、容器更新後資料仍在 |
 | 網路出口 | 目前方案無 NAT Gateway、無 Interface VPC Endpoint | 方案已定，未實作 | Public IP、Internet Gateway、路由與 Task 出站連線 |
 | 基礎架構 | Terraform 管理 AWS 基礎設定；Actions 管理應用 Task Definition 版本；分層 state | 分工已定，Foundation 與 Runtime 宣告通過本機驗證；AWS 實測未做 | `ignore_changes = [task_definition]` 已寫入，防止 apply 回退的效果仍待 M4 實測；見 [Runtime 說明](M3_STEP3_RUNTIME.md) |
 | CI/CD | Public GitHub Repository + Active Ruleset + Actions／OIDC／ECR／ECS | Public 儲存庫已建立並推送；OIDC subject 已核對；Ruleset 與正式 CI/CD 尚未設定 | PR 必過測試與安全檢查；合併後掃描實際部署映像，通過才部署 |
-| 安全檢查 | 依賴／映像掃描，明訂阻擋門檻 | 待決策 | 掃描工具、嚴重度門檻、例外處理 |
+| 安全檢查 | Trivy 映像掃描；可修補的 HIGH／CRITICAL 漏洞阻擋推送及部署；完整報告人工複核 | [M3 首版映像人工掃描](M3_IMAGE_SCAN.md)已通過門檻；M4 自動化未做 | 正式映像重掃、剩餘發現複核、PR／部署品質閘門實測 |
 | 監控與復原 | CloudWatch + SNS；ECS 健康檢查及回滾 | 規劃中 | 選定實際指標來源與可重現告警；若以日誌告警，先經 Metric Filter 轉換 |
 
 「規劃中」代表方向已列入專題，但**尚未驗證或建立**；不等於技術選型已全部定案。
@@ -44,7 +44,7 @@
 | D | 正常 CI/CD | 修改程式後，檢查、建置、推送、部署成功 | Commit SHA、Actions 執行紀錄、ECS 版本 | 未開始 |
 | E | 業務規則阻擋 | 故意違反明確規則，測試失敗且未部署 | 測試差異、失敗紀錄、部署版本未變 | 未開始 |
 | F | 修復後部署 | 修復同一錯誤，測試通過且成功部署 | 修復差異、成功紀錄、新版本 | 未開始 |
-| G | 安全檢查 | 掃描報告可讀；不合門檻時阻止部署 | 掃描結果、門檻設定、阻擋紀錄 | 未開始 |
+| G | 安全檢查 | 掃描報告可讀；不合門檻時阻止部署 | [M3 人工掃描結果](M3_IMAGE_SCAN.md)、M4 自動閘門與阻擋紀錄待補 | 進行中（人工掃描通過；自動阻擋未驗證） |
 | H | 異常告警 | 可重現異常使告警進入 ALARM 並通知 | 指標、告警歷史、通知紀錄 | 未開始 |
 | I | 部署後復原 | 失敗版本未通過健康檢查，服務回到可用版本 | 部署事件、健康檢查、復原後存取 | 未開始 |
 | J | Terraform | 主要資源可規劃、建立、修改及清理；保留層、運行層與快照策略可重現 | `fmt`／`validate`／`plan`、apply、快照及清理紀錄 | 進行中（Foundation、Runtime 程式碼與本機檢查完成；plan／AWS 實測未做） |
@@ -60,7 +60,7 @@
 | M0：定案與技術審查 | 固定 Vikunja 版本；確認授權、HTTPS 低成本路線、Public Repository、Terraform／Actions 分工與手動還原門檻 | 技術決策已記錄；免費 DNS 與課程細則留待實測／外部確認 | 無 | 已完成規劃，外部驗證待 M3 |
 | M1：本機基線 | 取得上游原始碼；Compose + PostgreSQL；確認建置及測試指令 | 驗收 A、C 的本機部分通過 | M0 | 已驗證；M2 工具鏈與 M6 作品集截圖另待補 |
 | M2：測試案例 | 選一條現有業務規則；建立可重現的失敗及修復案例 | 本機可重現兩種測試結果 | M1 | 已驗證：建立任務時拒絕空白標題；失敗及修復紀錄見 [M2 測試案例](M2_TEST_CASE.md) |
-| M3：AWS 基礎架構 | Terraform 定義兩個 Public Subnet、兩個 Private Subnet、IGW、ALB、公開 Fargate、私有 RDS、SG、ECR、IAM 與日誌；實作並驗證 HTTPS；不建立 NAT／Interface Endpoint；首次刪除 RDS 前手動驗證快照還原、端點更新與 state | `plan` 可審查，HTTPS 與最小部署通過 B、C 及直接存取阻擋測試；刪除原 RDS 前還原演練通過 | M0、M1 | [步驟 1 分層](M3_STEP1_TERRAFORM_LAYOUT.md)、[步驟 2 Foundation](M3_STEP2_FOUNDATION.md)、[步驟 3 Runtime](M3_STEP3_RUNTIME.md) 本機完成；plan／apply 未做 |
+| M3：AWS 基礎架構 | Terraform 定義兩個 Public Subnet、兩個 Private Subnet、IGW、ALB、公開 Fargate、私有 RDS、SG、ECR、IAM 與日誌；實作並驗證 HTTPS；不建立 NAT／Interface Endpoint；首次刪除 RDS 前手動驗證快照還原、端點更新與 state | `plan` 可審查，HTTPS 與最小部署通過 B、C 及直接存取阻擋測試；刪除原 RDS 前還原演練通過 | M0、M1 | [步驟 1 分層](M3_STEP1_TERRAFORM_LAYOUT.md)、[步驟 2 Foundation](M3_STEP2_FOUNDATION.md)、[步驟 3 Runtime](M3_STEP3_RUNTIME.md)、[部署前檢查](M3_PREFLIGHT_CHECK.md)、[部署操作手冊](M3_DEPLOYMENT_RUNBOOK.md)草稿及[首版映像人工掃描](M3_IMAGE_SCAN.md)完成；Dynu DNS 基本 CNAME 已實測；ACM／HTTPS、首位會員、plan／apply 與 AWS 實測未做；隔離還原的獨立 state 程序待補 |
 | M4：CI/CD 與安全 | PR 必過檢查與合併限制；合併後掃描實際部署映像；OIDC、映像推送與自動部署 | D、E、F、G 通過 | M2、M3 | 未開始 |
 | M5：監控與復原 | 確認告警指標來源；告警通知、健康檢查、部署失敗及回滾示範；重複人工關站還原程序 | H、I 通過；手動資料還原紀錄可重現 | M3、M4 | 未開始 |
 | M6：作品集交付 | README、架構圖、操作與排障紀錄、成本及清理指令 | 2027-01-23 前 A–J 證據齊全，文件可供他人重現 | M1–M5 | 未開始 |
@@ -73,8 +73,8 @@ Terraform 在 M3 開始管理 AWS 主要資源；M1 的本機驗證不依賴 AWS
 |---|---|---|---|
 | D1 | 使用哪個 Vikunja 版本／Commit？ | 已定：v2.8.0 / `6e788bf87cebe50e2b8d034b213fcf94ae5449ee` | M1 以固定版本實測，不追隨浮動標籤 |
 | D2 | 個人 AWS 展示環境要常駐還是按需開啟？ | 已決定：東京區域，至少三個月內可反覆部署，每月上線約 20 小時，關站後保留資料與版本 | 按[資源保留與關閉方案](AWS_DEMO_RESOURCE_PLAN.md)執行；此為個人成本策略，不列入專題功能或必做驗收 |
-| D3 | ALB 的 HTTPS 與網域如何配置？ | 不購買網域；預選免費第三方子網域、ACM DNS 驗證與 ALB HTTPS Listener | M3 實測免費 DNS 能否通過 ACM 驗證；失敗時停止公開登入展示並改選可控 DNS |
-| D4 | 使用何種掃描門檻？ | 選定版本的實際掃描結果、可修復性 | 在 M4 記錄嚴重度與例外準則 |
+| D3 | ALB 的 HTTPS 與網域如何配置？ | 不購買網域；已取得 Dynu 免費名稱 `aws-todolist-789jacobis.ddnsfree.com`，網站預定用 `app.` 子名稱、ACM DNS 驗證與 ALB HTTPS Listener | 一般及底線開頭 CNAME 已實測；正式 ACM 驗證與 HTTPS 待 M3。失敗時不得公開登入展示 |
+| D4 | 使用何種掃描門檻？ | M3 已選 Trivy；可修補的 HIGH／CRITICAL 漏洞阻擋推送與部署，完整報告人工複核 | [M3 人工掃描](M3_IMAGE_SCAN.md)已執行；M4 實作自動阻擋並驗證例外紀錄 |
 | D5 | 異常與失敗版本如何模擬？ | 可重現性、對資料與費用的影響 | 在 M5 寫操作步驟及恢復方式 |
 | D6 | AWS 展示時是否開放任何人註冊？ | 已決定：功能保留，本機可驗證；AWS 展示環境平時關閉自行註冊，驗收時短暫開啟 | 驗收時實際測試新帳號註冊，完成後關閉；既有帳號可登入。公開註冊時段須先有 HTTPS |
 
@@ -136,6 +136,9 @@ Terraform 在 M3 開始管理 AWS 主要資源；M1 的本機驗證不依賴 AWS
 | 2026-11-27 | 依技術審查修正圖 02–05、註冊政策與完成排程 | 兩 AZ 的實際子網、PR 保護與映像掃描、state 箭頭、告警來源及 RDS 還原流程 |
 | 2026-11-27 | 記錄 M0 新決策並開始 M1 本機基線 | [M0 決策](M0_TECH_DECISIONS.md)、[M1 說明](M1_LOCAL_SETUP.md) |
 | 2026-11-27 | 本機 Compose 啟動；API 實測註冊、登入、任務 CRUD 及容器重建後資料保留 | [M1 實測紀錄](M1_LOCAL_SETUP.md)、`tools/verify_local.py`；未建立 AWS 資源 |
+| 2026-12-02 | 取得 Dynu 免費名稱，使用保留測試位址建立 A 記錄；網站及底線開頭 CNAME 經公開 DNS 查證後停用 | [M3 部署前檢查](M3_PREFLIGHT_CHECK.md)；未建立 AWS 資源，正式 ACM／HTTPS 未驗證 |
+| 2026-12-02 | 撰寫 M3 部署、驗證、清理的操作順序與停止條件；標出首次刪除 RDS 前隔離還原程序尚待完成 | [M3 部署操作手冊](M3_DEPLOYMENT_RUNBOOK.md)；未執行 plan／apply，未建立 AWS 資源 |
+| 2026-12-06 | 建置首版自訂 Vikunja 映像，確認可啟動，使用 Trivy 完成人工掃描 | [M3 映像掃描紀錄](M3_IMAGE_SCAN.md)；可修補的 HIGH／CRITICAL 為 0，尚未推送 ECR 或建立 AWS 資源 |
 
 ### 每次更新的最小流程
 
