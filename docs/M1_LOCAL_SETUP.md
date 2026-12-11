@@ -25,7 +25,9 @@ Vikunja 容器內仍使用 3456 埠，但只將主機的 `127.0.0.1:4567` 對應
 
 2026-11-28：Windows 將 TCP 3407–3506 列為保留範圍，原主機埠 3456 因而無法綁定。改用當時未被占用且不在保留範圍的 4567；這不會改動資料庫 volume 或容器內部埠。若之後出現相同錯誤，先檢查 Windows 保留埠及目前占用情況，再選新的主機埠，並同步修改公開 URL 和本機驗證腳本。
 
-## 待補實測紀錄
+## 實測紀錄
+
+2026-12-11 補上重建前後的瀏覽器畫面與 Docker Compose 操作截圖，見 [M1 與 M2 本機驗收圖說](M1_M2_TEST_EVIDENCE.md)。
 
 | 項目 | 結果 | 證據 |
 |---|---|---|
@@ -35,4 +37,4 @@ Vikunja 容器內仍使用 3456 埠，但只將主機的 `127.0.0.1:4567` 對應
 | 重建 Vikunja 後資料仍在 | 通過（2026-11-27，API） | 同一腳本：`--force-recreate vikunja` 後再次登入，原任務標題及完成狀態仍在 |
 | 瀏覽器註冊、登入與任務操作 | 通過（2026-11-27，UI） | 在 `localhost:3456` 建立本機測試會員、新增任務、登出後重新登入確認任務仍在，並標記任務完成；畫面擷取尚未存檔 |
 
-目前可在本機開啟 `http://localhost:4567/` 自行註冊並查看 UI。API 與瀏覽器主要操作已驗證；供作品集使用的畫面截圖尚未存檔。Windows 已有 Node.js 24.17.0、pnpm 11.25.0；本機尚無 Go／Mage，且 Vikunja 前端宣告 pnpm 12.16.1。上游規定後端測試透過 `mage test:web`、`mage test:feature` 或 `mage test:filter` 執行，前端建置腳本位於 `app/frontend/package.json`。M2 修改原始碼與跑上游測試前，須安裝或使用可重現的相容工具鏈，並按 `app/AGENTS.md` 的測試方式執行。
+目前可在本機開啟 `http://localhost:4567/` 自行註冊並查看 UI。API 與瀏覽器主要操作已驗證。Windows 已有 Node.js 24.17.0、pnpm 11.25.0；本機尚無 Go／Mage，且 Vikunja 前端宣告 pnpm 12.16.1。上游規定後端測試透過 `mage test:web`、`mage test:feature` 或 `mage test:filter` 執行，前端建置腳本位於 `app/frontend/package.json`。M2 的容器測試方式見 [M2 測試案例](M2_TEST_CASE.md)。

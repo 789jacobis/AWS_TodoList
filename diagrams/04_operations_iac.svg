@@ -36,7 +36,7 @@
 <text x="250.0" y="356.5" class="node-body" text-anchor="middle">審查後 apply</text>
 <rect x="500" y="265" width="340" height="115" rx="15" class="node gray"/>
 <text x="670.0" y="298.5" class="node-title" text-anchor="middle">S3 State Backend</text>
-<text x="670.0" y="330.5" class="node-body" text-anchor="middle">基礎層／運行層分開 state</text>
+<text x="670.0" y="330.5" class="node-body" text-anchor="middle">Foundation／Runtime 分開存放</text>
 <text x="670.0" y="356.5" class="node-body" text-anchor="middle">加密、版本保留、鎖定</text>
 <path d="M405 300 H500" class="manage"/>
 <path d="M500 350 H405" class="manage"/>
@@ -60,23 +60,26 @@
 <text x="1447.5" y="507.5" class="node-title" text-anchor="middle">ECR</text>
 <text x="1447.5" y="539.5" class="node-body" text-anchor="middle">映像儲存庫</text>
 <rect x="1660" y="465" width="305" height="105" rx="15" class="node blue"/>
-<text x="1812.5" y="507.5" class="node-title" text-anchor="middle">IAM／OIDC</text>
-<text x="1812.5" y="539.5" class="node-body" text-anchor="middle">部署 Role、Execution Role</text>
+<text x="1812.5" y="507.5" class="node-title" text-anchor="middle">IAM Roles</text>
+<text x="1812.5" y="539.5" class="node-body" text-anchor="middle">引用既有 GitHub OIDC Provider</text>
 <rect x="920" y="615" width="320" height="105" rx="15" class="node blue"/>
-<text x="1080.0" y="657.5" class="node-title" text-anchor="middle">SSM Parameter Store</text>
-<text x="1080.0" y="689.5" class="node-body" text-anchor="middle">Standard SecureString 暫定</text>
+<text x="1080.0" y="657.5" class="node-title" text-anchor="middle">ECS Cluster</text>
+<text x="1080.0" y="689.5" class="node-body" text-anchor="middle">Foundation 保留</text>
 <rect x="1295" y="615" width="305" height="105" rx="15" class="node blue"/>
 <text x="1447.5" y="657.5" class="node-title" text-anchor="middle">CloudWatch</text>
 <text x="1447.5" y="689.5" class="node-body" text-anchor="middle">Logs、Metrics、Alarm</text>
 <rect x="1660" y="615" width="305" height="105" rx="15" class="node blue"/>
 <text x="1812.5" y="657.5" class="node-title" text-anchor="middle">SNS</text>
 <text x="1812.5" y="689.5" class="node-body" text-anchor="middle">Email 訂閱</text>
-<path d="M405 365 V750 H875 V365 H895" class="manage"/>
+<path d="M405 365 V410 H875 V365 H895" class="manage"/>
 <text x="455" y="789" class="small" text-anchor="start">Terraform 透過 AWS Provider 建立／修改右側資源；S3 State 只保存狀態。</text>
-<text x="115" y="620" class="note" text-anchor="start">保留層：網路、ECR、IAM、</text>
-<text x="115" y="653" class="note" text-anchor="start">機密、Cluster、state。</text>
-<text x="115" y="704" class="note" text-anchor="start">運行層：ALB、Task、RDS、</text>
-<text x="115" y="737" class="note" text-anchor="start">告警；關站前先確認快照。</text>
+<rect x="95" y="430" width="745" height="105" rx="15" class="node gray"/>
+<text x="467.5" y="472.5" class="node-title" text-anchor="middle">SSM Parameter Store</text>
+<text x="467.5" y="504.5" class="node-body" text-anchor="middle">人員建立兩筆 SecureString；Terraform 與 ECS 引用</text>
+<text x="115" y="590" class="note" text-anchor="start">Bootstrap 建立 S3 bucket，自用 state 存本機。</text>
+<text x="115" y="626" class="note" text-anchor="start">Foundation 保留網路、ECR、IAM、ECS Cluster。</text>
+<text x="115" y="662" class="note" text-anchor="start">Runtime 建立 ALB、ECS Service、RDS 與日誌群組。</text>
+<text x="115" y="698" class="note" text-anchor="start">CloudWatch 告警與 SNS 於 M5 實作。</text>
 <text x="70" y="865" class="section" text-anchor="start">監控與通知</text>
 <rect x="65" y="890" width="1970" height="310" rx="20" class="outline"/>
 <rect x="95" y="940" width="310" height="105" rx="15" class="node gray"/>

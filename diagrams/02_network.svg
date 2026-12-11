@@ -28,7 +28,7 @@
 </style></defs><rect width="2100" height="1600" fill="white"/>
 <text x="70" y="65" class="title">02 網路位置與安全規則</text>
 <text x="70" y="103" class="subtitle">AZ-A 與 AZ-B 各自畫出 Public／Private Subnet；一個 ALB 跨 AZ，Task 與資料庫仍各只有一份。圖為待實作設計。</text>
-<text x="70" y="165" class="section" text-anchor="start">使用者請求與兩個 AZ 的實際子網配置</text>
+<text x="70" y="165" class="section" text-anchor="start">使用者請求與兩個 AZ 的子網配置</text>
 <rect x="500" y="205" width="1540" height="795" rx="22" class="outline"/>
 <text x="530" y="245" class="section" text-anchor="start">AWS VPC</text>
 <rect x="50" y="280" width="250" height="100" rx="15" class="node gray"/>
@@ -73,10 +73,10 @@
 <rect x="1390" y="765" width="465" height="100" rx="15" class="node gray"/>
 <text x="1622.5" y="791.0" class="node-title" text-anchor="middle">第二個 DB 子網</text>
 <text x="1622.5" y="823.0" class="node-body" text-anchor="middle">同屬 DB Subnet Group</text>
-<text x="1622.5" y="849.0" class="node-body" text-anchor="middle">此處沒有備援 DB</text>
+<text x="1622.5" y="849.0" class="node-body" text-anchor="middle">供 RDS 選擇部署位置</text>
 <path d="M1035 650 V700 H865 V765" class="data"/>
 <text x="1070" y="695" class="small" text-anchor="start">Task 以私有位址連資料庫</text>
-<text x="550" y="970" class="note" text-anchor="start">ALB 跨兩個 Public Subnet；兩個 Private Subnet 組成 DB Subnet Group。目前只有 AZ-A 有 Task 與 RDS。</text>
+<text x="550" y="970" class="note" text-anchor="start">Task 與 RDS 畫在 AZ-A 作示意；兩者各自的 AZ 以部署結果為準。</text>
 <text x="70" y="1080" class="section" text-anchor="start">Security Group（SG）附加在哪裡？</text>
 <text x="70" y="1115" class="small" text-anchor="start">SG 是附加在 ALB、Task 網路介面及 RDS 的規則，不是子網或路上的獨立服務。</text>
 <rect x="80" y="1160" width="570" height="145" rx="15" class="node blue"/>
@@ -93,7 +93,7 @@
 <text x="1745.0" y="1266.5" class="node-body" text-anchor="middle">入站：只接受 Task SG 的 TCP 5432</text>
 <path d="M650 1232 H770" class="data"/>
 <path d="M1340 1232 H1460" class="data"/>
-<text x="70" y="1370" class="note" text-anchor="start">若 AZ-A 故障，Task 或 Single-AZ RDS 仍可能中斷；AZ-B 的子網不會自動產生備援 Task／DB。</text>
-<text x="70" y="1420" class="note" text-anchor="start">Task 出站：Public Subnet A → IGW → ECR／SSM／CloudWatch 公開端點；目前無 NAT 或 Interface Endpoint。</text>
+<text x="70" y="1370" class="note" text-anchor="start">任一資源所在的 AZ 故障時，網站仍可能中斷。此設計各配置一個 Task 與一個 Single-AZ RDS。</text>
+<text x="70" y="1420" class="note" text-anchor="start">Task 出站路徑為所在 Public Subnet → IGW → ECR／SSM／CloudWatch 公開端點。</text>
 <text x="70" y="1470" class="note" text-anchor="start">驗收：瀏覽器透過 ALB 存取；Task 的 Public IP 不能直接進應用埠；RDS 不能從網際網路存取。</text>
 </svg>

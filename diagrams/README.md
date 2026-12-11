@@ -13,10 +13,10 @@
 ## 閱讀與實作邊界
 
 - 圖 01–04 描述網站**上線時**的架構與操作。ALB 與 ECS Fargate 使用 Public Subnet，Task 指派 Public IP；RDS 在 Private Subnet 且不公開。目前方案沒有 NAT Gateway 或 Interface VPC Endpoint。
-- 圖 02 將瀏覽器畫在 VPC 外、IGW 畫在 VPC 邊界；AZ-A 與 AZ-B 各自有 Public／Private Subnet。ALB 是一個服務，跨兩個 Public Subnet 並在兩個 AZ 有節點；目前只有 AZ-A 的一個 Task 與 Single-AZ RDS，並非完整跨 AZ 備援。
+- 圖 02 將瀏覽器畫在 VPC 外、IGW 畫在 VPC 邊界。AZ-A 與 AZ-B 各有 Public／Private Subnet，單一 ALB 橫跨兩個 Public Subnet。Task 和 Single-AZ RDS 各只有一份，圖中放在 AZ-A 作示意，各自的 AZ 以部署結果為準。
 - SG 是附加於 ALB、Task 網路介面與 RDS 的規則，不是子網中的獨立設備。Task 應用埠只接受 ALB SG；RDS 的 PostgreSQL 埠只接受 Task SG。
 - 圖 03 的 PR 必過檢查限制合併；合併後對實際準備部署的映像掃描，通過才推送與部署。圖 04 的 ECS 回滾在**部署後**發生，而且要先有一個成功完成的版本。
-- 圖 04 中 Terraform 管理框表示預計的資源範圍；服務間的協作路徑見圖 01。Terraform 透過 AWS Provider 管理資源，另向 S3 Backend 讀寫 state；基礎層與運行層預計使用分開的 state，S3 backend 若需先建立須記錄 bootstrap。日誌錯誤若要告警，需先由 Metric Filter 轉成指標；ALB／ECS 指標可直接用於告警。
+- 圖 04 說明 Terraform 的管理範圍與監控流程。Bootstrap 建立 S3 bucket 並在本機保存自己的 state，Foundation 與 Runtime 在 S3 分開保存 state。人員建立兩筆 SSM SecureString，Terraform 和 ECS 依各自用途引用。CloudWatch 告警與 SNS 排在 M5。若要對日誌錯誤告警，先用 Metric Filter 轉成指標。ALB／ECS 指標可直接用於告警。
 - 圖 05 是**個人費用策略**，不列入專題 A–J 的功能驗收，也不是模擬公司服務必須定期刪除資料庫。第一次刪除原 RDS 前要實測快照還原、更新新 Endpoint、核對 Terraform state 及舊資料；未通過則保留原資料庫。關站後快照、ECR 映像及 state 仍可能計費；預算與步驟見 [展示環境方案](../docs/AWS_DEMO_RESOURCE_PLAN.md)。
 - 註冊功能保留；AWS 展示環境平時關閉自行註冊，驗收時在 HTTPS 可用的前提下短暫開啟，測完再次關閉。
 

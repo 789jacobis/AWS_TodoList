@@ -159,15 +159,20 @@ styles["Heading 2"].paragraph_format.space_before = Pt(9)
 styles["Heading 2"].paragraph_format.space_after = Pt(4)
 
 doc.add_paragraph("AWS 容器化任務管理系統專題計劃書", "Title")
-para(doc, "雲端工程師課程作業與轉職作品集｜規劃版｜2026 年 11 月 27 日")
-para(doc, "預計於 2027 年 1 月 23 日前完成，每週可投入 18 小時。這份計劃書從網站用途、雲端服務分工，到開發、驗收與排程，說明專題準備做什麼。M0 技術決策已記錄，M1 本機環境建置中；圖中的 AWS 資源尚未建立。")
+para(doc, "雲端工程師課程作業與轉職作品集｜2026 年 12 月 11 日更新")
+para(doc, "預計於 2027 年 1 月 23 日前完成，每週可投入 18 小時。這份計劃書說明網站用途、雲端服務分工、實作進度、驗收方式與排程。")
+
+heading(doc, "實作進度")
+para(doc, "M0 已記錄主要技術決策。M1 已用 Docker Compose 在本機驗證會員註冊、登入、任務操作與重建容器後的資料保留。M2 已用測試重現建立任務時接受純空白標題的問題，並確認修正後測試通過。")
+para(doc, "M3 進行中。三層 Terraform 設定已通過本機格式和語法檢查，Dynu 的兩種 DNS 記錄已測試可公開解析，包含 M2 修正的首版映像已在本機建置並通過 Trivy 人工掃描門檻。")
+para(doc, "下一步是審查 Terraform 計畫並分層建立 AWS 環境，再驗證 HTTPS、網站連線和資料保存。目前尚未建立專題 AWS 資源、推送 ECR 或完成正式部署。")
 
 heading(doc, "一　這個專題要做什麼")
 para(doc, "這是一個可讓會員註冊、登入並管理待辦任務的網站。網站功能採用現成的開源軟體 Vikunja；專題重點是把它安穩地放到 AWS，讓程式變更能經過測試和安全檢查後自動部署，並能監控問題、通知維運者和處理失敗版本。")
 para(doc, "成品要同時證明三件事：使用者能正常操作網站；資料在更新程式後仍存在；工程流程能阻止有問題的版本上線，並在部署後出錯時復原。這是模擬雲端工程師接手現有服務的工作，而非從零重寫待辦網站。")
 para(doc, "完成後，參觀者可以透過瀏覽器體驗會員與任務功能；評審也能從程式庫、部署紀錄和驗收證據，看出網站如何建立、更新、監控與復原。專題會交付可重現的設定和操作說明，不只是一個可開啟的網址。")
 
-heading(doc, "二　使用者會看到什麼")
+heading(doc, "二　使用者會看到什麼").paragraph_format.page_break_before = True
 bullet(doc, "會員可使用 Vikunja 既有功能註冊、登入、登出，並建立、查看、修改、完成或刪除自己的待辦任務。註冊功能保留；AWS 展示環境平時關閉自行註冊，驗收時短暫開啟，測試後再關閉。")
 bullet(doc, "使用者的瀏覽器連到 AWS 的 ALB。ALB 將請求交給執行 Vikunja 的 ECS Fargate Task；程式從 RDS PostgreSQL 讀取或保存會員與任務資料，再把結果回傳。")
 bullet(doc, "資料庫和應用容器分開，因此更新容器後，舊會員及任務應保持可用。本專題驗證會員與任務資料；任務中上傳圖片或檔案的功能不在本次實作與驗收範圍。")
@@ -177,25 +182,25 @@ table(doc, ["部分", "用途與預計設定"], [
     ("VPC 與子網", "建立專案的 AWS 網路。ALB 與 Fargate 使用 Public Subnet；RDS 使用 Private Subnet。ALB 和 RDS 子網群組跨兩個可用區，但目前只有一個 Task、單一可用區資料庫。"),
     ("ALB、ECS Fargate", "ALB 是網站入口；Fargate 運行 Vikunja 容器。Task 有 Public IP，但 Security Group 僅允許 ALB 連入應用埠。目前規劃不設 NAT Gateway 或 Interface VPC Endpoint。"),
     ("RDS PostgreSQL", "保存會員與任務資料；不公開到網際網路，只接受 Fargate Task 的資料庫連線。"),
-    ("ECR、SSM、IAM", "ECR 存版本化容器映像；SSM Parameter Store Standard SecureString 暫存機密；IAM Role 控制部署與 Task 權限。"),
+    ("ECR、SSM、IAM", "ECR 保存版本化映像。人員在 SSM Parameter Store 建立兩筆 Standard SecureString，保存資料庫密碼與應用金鑰。IAM Role 控制部署與 Task 權限。"),
     ("CloudWatch、SNS", "收集日誌和指標，觸發告警，透過 SNS 發送通知。"),
 ], [1.5, 5.25], 9)
-para(doc, "這是成本優先的課程架構，不代表完整跨可用區備援。若單一 Task 或 Single-AZ RDS 所在區域故障，網站仍可能中斷。對外登入與短暫開放註冊前須確認 HTTPS。暫不購買網域，預選免費第三方子網域、ACM 免費非匯出憑證及 ALB HTTPS Listener；M3 須實測免費 DNS 能否完成憑證驗證。")
+para(doc, "若單一 Task 或 Single-AZ RDS 所在的可用區故障，網站仍可能中斷。對外登入與短暫開放註冊前須確認 HTTPS。已選用 Dynu 免費子網域，基本 DNS 記錄測試已通過。M3 仍需用實際的 DNS 驗證記錄取得 ACM 憑證，並在 ALB 驗證 HTTPS。")
 
 heading(doc, "四　程式改動如何上線")
 para(doc, "開發者先在本機用 Docker Compose 與 PostgreSQL 驗證網站，再於公開的 GitHub Repository 建立程式變更。GitHub Actions 對 Pull Request 執行格式、測試及依賴掃描；main 分支設定 Active Ruleset，要求 Pull Request 與必要檢查通過，檢查失敗時不得合併。")
-para(doc, "合併後建置實際準備部署的 Docker 映像，以 Git Commit SHA 標記並掃描；未達安全門檻時停止部署。通過後推送到 ECR，再更新 ECS Service。GitHub Actions 透過 GitHub OIDC 向 AWS STS 取得短期憑證，使用受限的部署 IAM Role；Task 自己的 Execution Role 用於拉映像、讀機密與送日誌。部署後由 ALB 和 ECS 健康檢查確認版本可用；失敗時使用 ECS 部署失敗保護與回滾。")
+para(doc, "合併後建置實際準備部署的 Docker 映像，以 Git Commit SHA 標記，並用 Trivy 掃描。發現可修補的高危或嚴重漏洞就阻擋推送與部署，其餘發現保留在完整報告供人工複核。通過後推送到 ECR，再更新 ECS Service。GitHub Actions 透過 GitHub OIDC 向 AWS STS 取得短期憑證，使用受限的部署 IAM Role。Task 自己的 Execution Role 用於拉映像、讀機密與送日誌。部署後由 ALB 和 ECS 健康檢查確認版本可用，失敗時由 ECS 回滾至前一個成功版本。")
 para(doc, "專題會故意製造兩種不同失敗：一種是業務規則測試失敗，證明版本在部署前被阻擋；另一種是新 Task 健康檢查失敗，證明部署後能回到先前成功版本。")
 
 heading(doc, "五　基礎架構、監控與資料安全")
-para(doc, "Terraform 是必做項目，用程式碼管理主要 AWS 資源，留下格式檢查、驗證、計畫、套用與清理紀錄。長期保留的基礎層與按需建立的運行層分開管理。GitHub Actions 負責部署新的 ECS Task Definition；Terraform 對 ECS Service 的 task_definition 變動不覆蓋，以免再次 apply 時回退應用版本。M4 要實際驗證版本不回退。")
+para(doc, "Terraform 是必做項目，用程式碼管理主要 AWS 資源，留下格式檢查、驗證、計畫、套用與清理紀錄。設定分三層：Bootstrap 建立 S3 狀態儲存空間，Foundation 管理長期保留的網路與部署資源，Runtime 管理按需建立的網站運行資源。GitHub Actions 負責部署新的 ECS Task Definition。M4 要驗證再次執行 Terraform apply 後，ECS Service 仍運行 Actions 部署的版本。")
 para(doc, "Terraform 透過 AWS Provider 管理資源，另向 S3 Backend 讀寫 state；S3 state 不負責建立資源。CloudWatch 收集應用日誌及 ALB／ECS 指標；指標可直接用於告警，若要對日誌中的錯誤告警，需先用 Logs Metric Filter 轉成指標。專題會選一個能重現的異常，讓 Alarm 進入 ALARM 並經 SNS 寄出通知。資料庫密碼不放進 Git；RDS 保持私有，Task 應用埠只接受 ALB Security Group。")
 
 heading(doc, "六　個人展示方式與成本")
 para(doc, "網站不必全天候在線。個人展示環境採東京 ap-northeast-1，規劃至少三個月內需要時可重新部署，每月約上線 20 小時。展示後保留 GitHub 原始碼、指定 ECR 映像、必要設定、Terraform state，以及最新可用的 RDS 手動快照；刪除 ALB、Task 與 RDS 執行個體。快照還原會建立新的資料庫執行個體，重開站時要更新 Endpoint、核對 state，再驗證舊會員和任務。第一次刪除原資料庫前，必須先完成隔離還原演練；未通過則保留原資料庫。關站與還原採人工程序，本期不開發完整自動化。")
 para(doc, "三個月 AWS 費用粗估 US$15–40，個人預算預留 US$50–60，均未扣除贈送額度，也不是帳單上限。首次隔離還原演練可能短暫同時運行兩個 RDS，規格與時數確定後須重估費用。快照、映像與 state 在關站後仍可能計費；只把 RDS 按『停止』也會持續收儲存費，連續停止七天後可能自動啟動。這是個人經濟條件下的展示操作，不是模擬公司正式服務的功能需求。")
 
-heading(doc, "七　完成時要交出什麼")
+heading(doc, "七　完成時要交出什麼").paragraph_format.page_break_before = True
 para(doc, "作品集將提供本機啟動方式、Terraform 設定、GitHub Actions 工作流程、五張架構與流程圖、部署及清理操作、成本紀錄，以及每項驗收的證據。以下 A–J 都要以實際操作或紀錄證明，不能只靠圖面或文字宣稱完成。")
 table(doc, ["驗收", "要證明的結果"], [
     ("A　本機運行", "本機可啟動網站，完成註冊、登入與任務建立、查詢。"),
@@ -214,9 +219,9 @@ heading(doc, "八　架構與流程圖")
 para(doc, "下列五張圖依序說明網站如何運作、網路和安全規則、程式發布、維運，以及個人展示環境的開關站方式。圖為目標設計，實作後仍須以實際設定核對。")
 
 figure(doc, 1, "從瀏覽器到 AWS 服務協作", "01_end_to_end.png", "這張總覽圖沿著使用者請求，串起 ALB、Fargate、RDS 與 AWS 服務；下方補上部署權限及 Terraform 管理關係。")
-figure(doc, 2, "網路位置與安全規則", "02_network.png", "兩個 AZ 各有 Public／Private Subnet；同一個 ALB 跨兩個 AZ，目前僅有一個 Task 與 Single-AZ RDS。")
+figure(doc, 2, "網路位置與安全規則", "02_network.png", "單一 ALB 跨兩個 AZ。Task 與 Single-AZ RDS 各只有一份，圖中放在 AZ-A 作示意，實際位置以部署結果為準。")
 figure(doc, 3, "CI/CD 與 IAM 權限", "03_delivery_identity.png", "PR 必過檢查限制合併；合併後掃描正式映像，通過才以 OIDC 權限部署到 ECS。")
-figure(doc, 4, "Terraform 監控與故障復原", "04_operations_iac.png", "區分 Terraform 管理資源與讀寫 state，並指出 CloudWatch 告警來源、SNS 通知及部署後回滾。")
+figure(doc, 4, "Terraform 監控與故障復原", "04_operations_iac.png", "說明 Terraform 三層、S3 狀態和人工建立的 SSM 機密，並呈現規劃中的 CloudWatch 告警、SNS 通知與 ECS 回滾。")
 figure(doc, 5, "按需開站與資料保留", "05_on_demand_lifecycle.png", "從快照重建資料庫後更新 Endpoint 並核對 state；首次刪除原資料庫前先完成還原演練。")
 
 sec = doc.add_section(WD_SECTION_START.NEW_PAGE)
@@ -236,6 +241,7 @@ schedule_rows = [
 ]
 table(doc, ["日期", "階段", "預定工作", "預計成果", "小時"], schedule_rows,
       [1.7, 1.4, 5.7, 5.1, 0.7], 11)
+para(doc, "實際進度（2026 年 12 月 11 日）：M1、M2 已完成本機驗證，M3 已提前完成部分本機準備，正式 AWS 部署與驗收仍待執行。表內保留原預估日期和工時供後續對照。")
 para(doc, "優先順序：先完成 A–J 必做驗收。本期不開發完整自動化關站／還原；第一次刪除原 RDS 前，手動還原、Endpoint 更新和 Terraform state 核對必須成功。")
 
 doc.save(OUT)

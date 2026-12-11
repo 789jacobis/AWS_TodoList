@@ -122,8 +122,9 @@
 <text x="657.5" y="1587.0" class="node-body" text-anchor="middle">加密、版本保留、鎖定</text>
 <rect x="930" y="1485" width="1260" height="170" rx="17" class="subnet" stroke-dasharray="10 8"/>
 <text x="965" y="1525" class="node-title" text-anchor="start">預計管理的 AWS 資源範圍</text>
-<text x="965" y="1565" class="note" text-anchor="start">VPC／Subnet／IGW／SG、ALB、ECS、RDS、ECR、IAM／OIDC</text>
-<text x="965" y="1605" class="note" text-anchor="start">SSM、CloudWatch／Alarm、SNS；State bucket 需記錄 bootstrap</text>
+<text x="965" y="1565" class="note" text-anchor="start">Bootstrap 建立 S3；Foundation 管理網路、ECR、IAM Roles、ECS Cluster</text>
+<text x="965" y="1605" class="note" text-anchor="start">Runtime 管理 ALB、ECS Service、RDS、日誌群組；告警／SNS 排在 M5</text>
+<text x="965" y="1680" class="small" text-anchor="start">既有 OIDC Provider 供 Terraform 引用；SSM 機密由人員建立，供 Terraform 與 ECS 引用。</text>
 <path d="M390 1565 H490" class="manage"/>
 <path d="M490 1600 H390" class="manage"/>
 <path d="M245 1620 V1640 H900 V1565 H930" class="manage"/>
