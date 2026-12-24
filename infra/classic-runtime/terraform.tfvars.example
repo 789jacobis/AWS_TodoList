@@ -1,0 +1,4 @@
+aws_account_id   = "123456789012"
+public_subnet_id = "subnet-00000000000000000" # Replace with the shared root output.
+data_volume_id   = "vol-00000000000000000"    # Replace with the classic-data root output.
+ami_id           = "ami-00000000000000000"    # Replace with the reviewed Tokyo AL2023 AMI.

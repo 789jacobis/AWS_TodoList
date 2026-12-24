@@ -22,14 +22,14 @@
 
 ## 3. Terraform 資源與 State 歸屬
 
-以下是待實作的歸屬表。每個 AWS 資源只有一個 root 管理。使用各自的 S3 key、`use_lockfile = true`、版本控制、加密及最小權限。部署 Role 不具 state 存取權。跨 root 以非機密的明確輸入或 AWS data source 取得必要 ID。
+以下是第一階段的完整歸屬。最小網路、EBS 和 EC2 已在本機宣告，其餘資源按里程碑補齊。每個 AWS 資源只有一個 root 管理。使用各自的 S3 key、`use_lockfile = true`、版本控制、加密及最小權限。部署 Role 不具 state 存取權。跨 root 以非機密的明確輸入或 AWS data source 取得必要 ID。[M3 已實作的資源與檔案](M3_EC2_TERRAFORM.md)
 
 | Terraform root | State | 專屬管理的資源 |
 |---|---|---|
 | `infra/bootstrap`（既有） | 本機，另做受保護備份 | 建立共用的 S3 state bucket。 |
-| `infra/shared`（規劃） | `aws-todolist/shared.tfstate` | VPC、公有子網、IGW、路由、共用 ECR、專題 AWS Budget。引用帳戶既有的 GitHub OIDC Provider。 |
-| `infra/classic-data`（規劃） | `aws-todolist/classic/data.tfstate` | 獨立加密 EBS 和私有備份 S3 bucket。保護資料碟與 bucket，保留可還原的備份。 |
-| `infra/classic-runtime`（規劃） | `aws-todolist/classic/runtime.tfstate` | EC2、EBS 掛載關係、EC2 Security Group、EC2／部署 IAM Role、SSM 部署文件、CloudWatch／SNS。移除運行層只解除掛載並清理運行資源。 |
+| `infra/shared` | `aws-todolist/shared.tfstate` | VPC、公有子網、IGW、路由已宣告。共用 ECR、專題 AWS Budget 待補。部署權限後續引用帳戶既有的 GitHub OIDC Provider。 |
+| `infra/classic-data` | `aws-todolist/classic/data.tfstate` | 獨立加密 EBS 已宣告。私有備份 S3 bucket 待補。保護資料碟與 bucket，保留可還原的備份。 |
+| `infra/classic-runtime` | `aws-todolist/classic/runtime.tfstate` | EC2、EBS 掛接關係、Security Group 與 SSM 管理角色已宣告。部署 IAM Role、SSM 部署文件、CloudWatch／SNS 待補。移除運行層只解除掛接並清理運行資源。 |
 | 既有 `infra/foundation`、`infra/runtime`（第二階段基線） | 現有 `aws-todolist/foundation.tfstate`、`aws-todolist/runtime.tfstate` 保留於基線程式碼 | 現有 Foundation 同時宣告 VPC 與 ECR。進入第二階段前，先規劃進階專用 root/state 改為引用 shared 資源。階段二所需額外 VPC 子網及路由由 shared 增建；進階 root 只管理進階專用 Security Group、DB Subnet Group、IAM、ECS、ALB、RDS 等。 |
 
 第一階段部署使用 Bootstrap 與三個新 root。既有 Foundation、Runtime 屬第二階段基線，維持未部署。每次變更前檢查部署帳戶、Region、root、backend key 和 plan 的資源清單。若現場已存在資源或 state，先查明唯一擁有者，依審查過的移交流程處理後才執行新的 plan。[既有分層基線](M3_STEP1_TERRAFORM_LAYOUT.md) · [Terraform S3 Backend](https://developer.hashicorp.com/terraform/language/backend/s3)
@@ -56,6 +56,8 @@ PR 執行 M2 業務測試並由 Ruleset 強制通過。合併後建置 x86 映�
 3. RDS 開始接受正式寫入前，可以切回 EC2。開始寫入後，回退先對帳、保留新寫入並確認資料同步方式。保留舊 EC2 與備份至切換觀察期完成。
 4. 比較實際帳單、部署與還原時間、維護工作及擴展限制。既有設計採單一 Fargate Task 與 Single-AZ RDS，以實際配置評估可用性。[AWS PostgreSQL 匯入建議](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/PostgreSQL.Procedural.Importing.html) · [RDS PostgreSQL TLS](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/PostgreSQL.Concepts.General.SSL.html)
 
-## 7. 下一個實作步驟
+## 7. 工作里程碑與目前位置
 
-先在本機建立 EC2 專用 Compose 及非機密樣板。循序驗證 PostgreSQL 與 Caddy volume 映射、健康檢查和等待順序、缺資料卷時拒絕啟動、重建資料保留，以及隔離的 `pg_dump`／`pg_restore`。這些本機結果可作為設計檢查，A1～A9 的雲端驗收仍依實測記錄。接著準備三個新 Terraform roots 的本機檢查與供審查的部署計畫，首次 AWS 建立另行確認。[排程](PROJECT_SCHEDULE.md) · [九項驗收](CLASSIC_ACCEPTANCE.md)
+第一階段沿用 M0～M6，M6 是 2027 年 1 月 23 日前的驗收與交付。現行排程沒有 M7，第二階段遷移由第一階段驗收後另行決定。[M0～M6 任務與完成條件](PROJECT_SCHEDULE.md#工作里程碑與架構階段)
+
+M3.1 本機驗證、M3.2 Terraform 宣告、M3.3 AWS 核對與初步 Plan 預覽已完成。下一步是 M3.4，先審查 Bootstrap 新增 5 項的預覽並確認部署授權，再按依賴順序取得 Shared、Data、Runtime 的正式 Plan。之後是 M3.5 設定主機並首次上線，最後以 M3.6 驗證 HTTPS、SSM、EBS 及重啟後的原任務。首次人工發布用於 M3 上線，GitHub Actions 自動發布屬於 M4。[M3 六個步驟](PROJECT_SCHEDULE.md#m3-六個步驟)

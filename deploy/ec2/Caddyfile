@@ -1,0 +1,7 @@
+{
+	skip_install_trust
+}
+
+{$CLASSIC_HOSTNAME} {
+	reverse_proxy vikunja:3456
+}

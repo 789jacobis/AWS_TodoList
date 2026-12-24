@@ -1,6 +1,6 @@
 # 專題總覽與進度追蹤
 
-**第一階段採 EC2 經典架構，目標在 2027 年 1 月 23 日前完成 A1～A9。** M1、M2 本機驗證已完成，EC2 專用實作待開始。先前的 ECS／RDS／ALB 設計與 Terraform 保留作第二階段選做基線。AWS 專題資源尚未建立。
+**第一階段採 EC2 經典架構，目標在 2027 年 1 月 23 日前完成 A1～A9。** M1、M2 已完成，M3 已完成前三個步驟，下一步待審查與授權。既有 ECS／RDS／ALB 設計保留作第二階段選做基線。AWS 專題資源尚未建立。
 
 - [專題計畫](PROJECT_PLAN.md) · [九項維運驗收](CLASSIC_ACCEPTANCE.md) · [排程](PROJECT_SCHEDULE.md) · [成本與資源保留](AWS_DEMO_RESOURCE_PLAN.md)
 - [第一階段架構與第二階段參考](../diagrams/README.md) · [M1／M2 驗收圖說](M1_M2_TEST_EVIDENCE.md)
@@ -12,7 +12,7 @@
 | M0 方案定案 | 已更新為 EC2 優先、進階遷移選做 | [專題計畫與 State 歸屬](PROJECT_PLAN.md) |
 | M1 本機基線 | 已完成本機驗收 | 網站與 PostgreSQL 可由 Compose 啟動，重建應用容器後任務仍在。[M1 圖說](M1_M2_TEST_EVIDENCE.md#m1-evidence) |
 | M2 自動化測試 | 已完成本機驗收 | 純空白任務標題測試在修正前失敗、修正後通過。[M2 圖說](M1_M2_TEST_EVIDENCE.md#m2-evidence) |
-| M3 EC2 部署 | 經典架構待實作。共用映像已本機建置及人工掃描，Dynu 基本 DNS 曾驗證 | 先完成 EC2 專用 Compose 的本機驗證，再驗證真正的 EC2、EBS、SSM 和 HTTPS。[映像掃描紀錄](M3_IMAGE_SCAN.md) · [DNS 前置紀錄](M3_PREFLIGHT_CHECK.md) |
+| M3 EC2 部署 | M3.1～M3.3 已完成，含本機驗證、Terraform 宣告及 AWS 前置預覽 | 目前停在 M3.4 審查與授權。之後完成主機設定、公網 HTTPS 及重啟查原任務。[六步狀態](PROJECT_SCHEDULE.md#m3-六個步驟) |
 | M4 正式發布流程 | 待開始 | 測試失敗阻擋、Trivy 報告、ECR digest 和 EC2 部署前後紀錄 |
 | M5 維運及復原 | 待開始 | 告警及 SNS、隔離還原、EC2 換機、憑證沿用與失敗版本回滾 |
 | M6 專題交付 | 規劃文件已更新，實作證據待補 | A1～A9 全數通過，附測試圖說、部署與回復紀錄及費用 |
@@ -25,18 +25,18 @@
 | 編號 | 驗收 | 狀態 |
 |---|---|---|
 | A1 | 網站、HTTPS、登入及任務 | 本機登入及任務操作已驗證，公網 HTTPS 待驗證 |
-| A2 | PostgreSQL 較慢時的啟動順序 | 本機已有健康等待設定，延遲演練待做 |
-| A3 | 容器、主機重啟／替換後資料與憑證 | 本機容器重建已驗證，EC2 換機、EBS 及憑證待驗證 |
+| A2 | PostgreSQL 較慢時的啟動順序 | EC2 專用 Compose 的本機延遲演練通過，待核對 AWS 部署 |
+| A3 | 容器、主機重啟／替換後資料與憑證 | 本機重建後資料與憑證保留、缺卷拒絕啟動已驗證，EC2 換機及 EBS 待驗證 |
 | A4 | 測試失敗阻擋並在修復後發布 | 本機 M2 紅綠測試完成，GitHub Actions 阻擋與發布待驗證 |
 | A5 | 實際映像通過安全門檻 | 首版人工掃描完成，自動放行及阻擋待驗證 |
 | A6 | 失敗發布與相容版本回滾 | 待開始 |
-| A7 | PostgreSQL 備份與隔離還原 | 待開始 |
+| A7 | PostgreSQL 備份與隔離還原 | 本機備份與隔離還原通過，S3 備份與 EBS 快照待驗證 |
 | A8 | CloudWatch／SNS 與預算 | 專題驗收待開始 |
-| A9 | Terraform、網路界線與資料保留 | State 管理邊界已規劃，經典根模組與 AWS 實測待開始 |
+| A9 | Terraform、網路界線與資料保留 | Bootstrap／Shared 已做初步預覽，Data／Runtime 已模擬。正式部署與清理驗證待進行 |
 
 ## 下一個實作步驟
 
-建立 EC2 專用 Compose 設定，先在本機驗證 PostgreSQL 及 Caddy 的分開資料目錄、健康等待、缺卷拒絕啟動及隔離還原。通過後再撰寫共用、經典資料、經典運行三個 Terraform root，整理供審查的部署計畫。
+在 M3.4 審查 Bootstrap 的 5 項新增。獲准後依序進行各層正式 Plan 和部署。M0～M6 的完成條件及 M3 六步見[專題排程](PROJECT_SCHEDULE.md)。
 
 ## 歷史決策與變更
 

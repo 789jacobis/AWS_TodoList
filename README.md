@@ -12,10 +12,10 @@
 |---|---|---|
 | **M1 本機環境** | 已完成。本機 Compose 可啟動網站與資料庫，重建網站容器後原有任務仍在。 | [M1 驗收圖說（圖 1～3）](docs/M1_M2_TEST_EVIDENCE.md#m1-evidence) |
 | **M2 程式修正與測試** | 已完成。修正原程式接受純空白任務標題的問題，同一測試在修正前失敗、修正後通過。 | [M2 驗收圖說（圖 4～5）](docs/M1_M2_TEST_EVIDENCE.md#m2-evidence) |
-| **M3 EC2 部署準備** | EC2 優先的規劃已更新。既有自訂映像已通過本機人工掃描，EC2 實作與 AWS 部署待開始。 | [專題計畫](docs/PROJECT_PLAN.md) · [映像掃描紀錄](docs/M3_IMAGE_SCAN.md) |
+| **M3 最小 AWS 展示環境** | M3.1～M3.3 已完成本機測試、Terraform 宣告和 AWS 前置預覽。 | [M3 六個步驟](docs/PROJECT_SCHEDULE.md#m3-六個步驟) · [本機驗收](docs/M3_EC2_LOCAL_EVIDENCE.md) · [Terraform 與 Plan 摘要](docs/M3_EC2_TERRAFORM.md#m33-aws-唯讀核對與-plan-預覽) |
 | **M4～M6 發布、維運及交付** | 待完成 CI/CD、監控告警、資料還原、回滾與驗收證據。 | [九項驗收標準](docs/CLASSIC_ACCEPTANCE.md) · [排程與工時](docs/PROJECT_SCHEDULE.md) |
 
-下一個實作步驟是在本機建立 EC2 專用 Compose 設定，驗證資料卷、啟動順序和備份還原。[目前工作進度](docs/PROJECT_OVERVIEW.md)
+目前停在 M3.4 的 Bootstrap Plan 審查與部署授權。第一階段依 M0～M6 交付。[里程碑與排程](docs/PROJECT_SCHEDULE.md)
 
 ## 專題文件
 

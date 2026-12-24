@@ -1,0 +1,86 @@
+name: aws-todolist-ec2
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: vikunja
+      POSTGRES_USER: vikunja
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      # Use TCP to avoid reporting ready during the socket-only initialization.
+      test:
+        - CMD-SHELL
+        - >-
+          PGPASSWORD="$$POSTGRES_PASSWORD" psql -h 127.0.0.1
+          -U "$$POSTGRES_USER" -d "$$POSTGRES_DB" -c 'SELECT 1' >/dev/null
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    stop_grace_period: 60s
+
+  vikunja:
+    image: ${CLASSIC_VIKUNJA_IMAGE:?Set CLASSIC_VIKUNJA_IMAGE}
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      VIKUNJA_DATABASE_TYPE: postgres
+      VIKUNJA_DATABASE_HOST: db
+      VIKUNJA_DATABASE_USER: vikunja
+      VIKUNJA_DATABASE_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+      VIKUNJA_DATABASE_DATABASE: vikunja
+      VIKUNJA_SERVICE_PUBLICURL: ${CLASSIC_PUBLIC_URL:?Set CLASSIC_PUBLIC_URL}
+      VIKUNJA_SERVICE_SECRET: ${VIKUNJA_SERVICE_SECRET:?Set VIKUNJA_SERVICE_SECRET}
+      VIKUNJA_SERVICE_ENABLEREGISTRATION: ${CLASSIC_ENABLE_REGISTRATION:-false}
+      VIKUNJA_SERVICE_ENABLETASKATTACHMENTS: "false"
+      VIKUNJA_FILES_BASEPATH: /tmp/vikunja-files
+    healthcheck:
+      test: ["CMD", "/app/vikunja/vikunja", "healthcheck"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+
+  caddy:
+    image: caddy:2-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    depends_on:
+      vikunja:
+        condition: service_healthy
+    environment:
+      CLASSIC_HOSTNAME: ${CLASSIC_HOSTNAME:?Set CLASSIC_HOSTNAME}
+    ports:
+      - "${CLASSIC_BIND_IP:-127.0.0.1}:${CLASSIC_HTTP_PORT:-80}:80"
+      - "${CLASSIC_BIND_IP:-127.0.0.1}:${CLASSIC_HTTPS_PORT:-443}:443"
+    volumes:
+      - type: bind
+        source: ./Caddyfile
+        target: /etc/caddy/Caddyfile
+        read_only: true
+        bind:
+          create_host_path: false
+      - caddy_data:/data
+      - caddy_config:/config
+
+# These paths must already exist on the verified data disk.
+# Compose volumes are managed separately from the underlying directories.
+volumes:
+  postgres_data:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ${CLASSIC_DATA_ROOT:?Set CLASSIC_DATA_ROOT}/postgres
+  caddy_data:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ${CLASSIC_DATA_ROOT:?Set CLASSIC_DATA_ROOT}/caddy-data
+  caddy_config:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ${CLASSIC_DATA_ROOT:?Set CLASSIC_DATA_ROOT}/caddy-config

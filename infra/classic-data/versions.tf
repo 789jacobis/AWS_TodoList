@@ -1,0 +1,30 @@
+terraform {
+  required_version = ">= 1.17.0, < 1.18.0"
+
+  required_providers {
+    aws = {
+      source  = "hashicorp/aws"
+      version = "~> 6.0"
+    }
+  }
+
+  backend "s3" {
+    key          = "aws-todolist/classic/data.tfstate"
+    region       = "ap-northeast-1"
+    encrypt      = true
+    use_lockfile = true
+  }
+}
+
+provider "aws" {
+  region              = "ap-northeast-1"
+  allowed_account_ids = [var.aws_account_id]
+
+  default_tags {
+    tags = {
+      Project   = "aws-todolist"
+      Layer     = "classic-data"
+      ManagedBy = "terraform"
+    }
+  }
+}
