@@ -1,5 +1,7 @@
 # M3 步驟 1：Terraform 分層與計費檢查
 
+> **版本說明。** 第二階段的原 Terraform 基線。經典架構的資源歸屬與 state 規劃見新計畫。 [EC2 優先專題計畫](PROJECT_PLAN.md)
+
 > 狀態：M3 步驟 1 的本機分層與驗證已完成；Foundation 資源宣告見[步驟 2](M3_STEP2_FOUNDATION.md)，Runtime 資源宣告見[步驟 3](M3_STEP3_RUNTIME.md)。尚未執行 `terraform plan`／`apply`，也沒有建立 AWS 資源。
 
 ## 為什麼分成三個 root

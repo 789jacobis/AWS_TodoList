@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1160" viewBox="0 0 1920 1160" role="img">
+<title>第一階段經典架構：單台 EC2</title><desc>2027 年 1 月 23 日前完成九項維運驗收  ·  圖為設計，雲端部署待驗證</desc>
+<defs>
+<marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1 1 L11 6 L1 11 Z" fill="#315d7a"/></marker>
+<marker id="purple-arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1 1 L11 6 L1 11 Z" fill="#65569b"/></marker>
+<marker id="green-arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1 1 L11 6 L1 11 Z" fill="#23754e"/></marker>
+<marker id="gray-arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1 1 L11 6 L1 11 Z" fill="#8b9cab"/></marker>
+<style>
+  text { font-family: 'Noto Sans TC', 'Microsoft JhengHei', sans-serif; fill: #17324d; }
+  .title { font-size: 38px; font-weight: 700; }
+  .subtitle { font-size: 23px; fill: #4c6475; }
+  .section { font-size: 27px; font-weight: 700; }
+  .node-title { font-size: 25px; font-weight: 700; }
+  .node-body { font-size: 20px; }
+  .note { font-size: 20px; }
+  .small { font-size: 18px; }
+  .tiny { font-size: 16px; }
+  .node { stroke: #789bb3; stroke-width: 2.5; }
+  .blue { fill: #eaf3fa; }.green { fill: #eaf5ed; }
+  .amber { fill: #fff1df; }.gray { fill: #f2f5f7; }
+  .outline { fill: #fbfdff; stroke: #416784; stroke-width: 3; }
+  .subnet { fill: #f6fafd; stroke: #a9c2d1; stroke-width: 2; }
+  .private { fill: #f2f8f3; stroke: #a7c5ac; stroke-width: 2; }
+  .data { fill: none; stroke: #315d7a; stroke-width: 4; marker-end: url(#arrow); }
+  .control { fill: none; stroke: #65569b; stroke-width: 4; marker-end: url(#purple-arrow); }
+  .manage { fill: none; stroke: #23754e; stroke-width: 4; stroke-dasharray: 13 9; marker-end: url(#green-arrow); }
+  .optional { fill: none; stroke: #8b9cab; stroke-width: 3; stroke-dasharray: 10 8; marker-end: url(#gray-arrow); }
+</style></defs><rect width="1920" height="1160" fill="white"/>
+<text x="70" y="65" class="title">第一階段經典架構：單台 EC2</text>
+<text x="70" y="103" class="subtitle">2027 年 1 月 23 日前完成九項維運驗收  ·  圖為設計，雲端部署待驗證</text>
+<text x="70" y="170" class="section" text-anchor="start">網站、資料庫與憑證</text>
+<rect x="70" y="258" width="290" height="120" rx="15" class="node gray"/>
+<text x="215.0" y="294.0" class="node-title" text-anchor="middle">使用者瀏覽器</text>
+<text x="215.0" y="326.0" class="node-body" text-anchor="middle">Dynu A 記錄指向 EC2</text>
+<text x="215.0" y="352.0" class="node-body" text-anchor="middle">HTTPS 443</text>
+<rect x="470" y="195" width="1380" height="255" rx="20" class="outline"/>
+<text x="505" y="238" class="section" text-anchor="start">AWS 東京 · 公有子網 · EC2 內的 Docker Compose</text>
+<rect x="520" y="268" width="305" height="105" rx="15" class="node blue"/>
+<text x="672.5" y="310.5" class="node-title" text-anchor="middle">Caddy</text>
+<text x="672.5" y="342.5" class="node-body" text-anchor="middle">HTTPS 與 HTTP 轉址</text>
+<rect x="960" y="268" width="305" height="105" rx="15" class="node blue"/>
+<text x="1112.5" y="310.5" class="node-title" text-anchor="middle">Vikunja</text>
+<text x="1112.5" y="342.5" class="node-body" text-anchor="middle">應用埠 3456</text>
+<rect x="1400" y="268" width="395" height="105" rx="15" class="node green"/>
+<text x="1597.5" y="310.5" class="node-title" text-anchor="middle">PostgreSQL 17</text>
+<text x="1597.5" y="342.5" class="node-body" text-anchor="middle">資料庫埠 5432</text>
+<path d="M360 318 H520" class="data"/>
+<path d="M825 318 H960" class="data"/>
+<path d="M1265 318 H1400" class="data"/>
+<text x="750" y="414" class="small" text-anchor="start">SG 公開入站 80／443。應用及資料庫使用容器網路，主機管理使用 SSM。</text>
+<rect x="1460" y="490" width="335" height="110" rx="15" class="node green"/>
+<text x="1627.5" y="521.0" class="node-title" text-anchor="middle">私有 S3 備份</text>
+<text x="1627.5" y="553.0" class="node-body" text-anchor="middle">pg_dump 匯出 PostgreSQL</text>
+<text x="1627.5" y="579.0" class="node-body" text-anchor="middle">核對版本與校驗和</text>
+<rect x="545" y="490" width="800" height="110" rx="15" class="node green"/>
+<text x="945.0" y="521.0" class="node-title" text-anchor="middle">獨立加密 EBS</text>
+<text x="945.0" y="553.0" class="node-body" text-anchor="middle">PostgreSQL volume 與 Caddy 憑證分開保存</text>
+<text x="945.0" y="579.0" class="node-body" text-anchor="middle">換機沿用資料卷；掛載驗證通過後才啟動容器</text>
+<path d="M672 373 V490" class="manage"/>
+<path d="M1490 373 V465 H1260 V490" class="manage"/>
+<path d="M1630 373 V490" class="manage"/>
+<text x="545" y="632" class="small" text-anchor="start">EBS 快照前停寫並乾淨關閉服務。從備份還原至隔離資料庫並登入查任務。</text>
+<text x="70" y="702" class="section" text-anchor="start">發布與維運（依工作流程順序）</text>
+<rect x="70" y="735" width="368" height="110" rx="15" class="node blue"/>
+<text x="254.0" y="766.0" class="node-title" text-anchor="middle">GitHub Actions</text>
+<text x="254.0" y="798.0" class="node-body" text-anchor="middle">M2 測試、建置、Trivy</text>
+<text x="254.0" y="824.0" class="node-body" text-anchor="middle">透過 OIDC 取得 AWS 權限</text>
+<rect x="515" y="735" width="248" height="110" rx="15" class="node blue"/>
+<text x="639.0" y="780.0" class="node-title" text-anchor="middle">Amazon ECR</text>
+<text x="639.0" y="812.0" class="node-body" text-anchor="middle">發布映像 digest</text>
+<rect x="840" y="735" width="396" height="110" rx="15" class="node gray"/>
+<text x="1038.0" y="780.0" class="node-title" text-anchor="middle">SSM Run Command</text>
+<text x="1038.0" y="812.0" class="node-body" text-anchor="middle">Actions 發出指定版本部署命令</text>
+<rect x="1310" y="735" width="485" height="110" rx="15" class="node amber"/>
+<text x="1552.5" y="766.0" class="node-title" text-anchor="middle">EC2 更新與驗證</text>
+<text x="1552.5" y="798.0" class="node-body" text-anchor="middle">從 ECR 拉取指定 digest</text>
+<text x="1552.5" y="824.0" class="node-body" text-anchor="middle">檢查原任務，失敗時回滾</text>
+<path d="M438 790 H515" class="control"/>
+<path d="M763 790 H840" class="control"/>
+<path d="M1236 790 H1310" class="control"/>
+<text x="70" y="890" class="note" text-anchor="start">CloudWatch 收集日誌與磁碟指標，透過 SNS 告警。AWS Budgets 另監測費用。</text>
+<text x="70" y="963" class="section" text-anchor="start">Terraform 管理歸屬</text>
+<rect x="70" y="990" width="1725" height="115" rx="14" class="subnet"/>
+<text x="95" y="1030" class="note" text-anchor="start">Bootstrap 建 state bucket；Shared 管 VPC／ECR／預算。</text>
+<text x="95" y="1070" class="note" text-anchor="start">Classic Data 管 EBS／備份；Classic Runtime 管 EC2／掛載／IAM／監控。各 root 分開保存 state。</text>
+</svg>

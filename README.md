@@ -1,28 +1,28 @@
 # AWS 容器化任務管理系統專題
 
-這是雲端工程師課程作業與轉職作品集。我以開源待辦網站 **Vikunja** 為基礎。使用者可以註冊、登入和管理任務，專題要展示的是如何把這個網站部署到 AWS，以及如何安全地更新它。
+這是雲端工程師課程作業與轉職作品集。網站以開源的 **Vikunja** 為基礎，提供註冊、登入與待辦管理。專題從單台 EC2 開始，展示如何部署、更新、監控網站，以及如何備份並復原資料。
 
-預計用 Terraform 建立 AWS 環境，讓瀏覽器透過 ALB 的 HTTPS 入口連到 ECS Fargate 上的網站，會員與任務資料保存在 RDS PostgreSQL。程式更新會先經 GitHub Actions 測試和映像掃描，再部署新版。驗收也會演練告警通知與部署失敗回滾。[查看 AWS 架構總覽](diagrams/01_end_to_end.png)
+**第一階段必做，目標在 2027 年 1 月 23 日前完成九項驗收。** 同一台 EC2 用 Docker Compose 分別執行 Caddy、Vikunja 與 PostgreSQL。Caddy 處理 HTTPS，PostgreSQL 的 Docker volume 和 Caddy 憑證資料放在可保留的加密 EBS。GitHub Actions 負責測試、Trivy 掃描與部署。[第一階段 EC2 架構總覽](diagrams/classic_ec2.png)
+
+**第二階段為進階選做。** 第一階段驗收後，再視時間與成本，將應用移到 ECS Fargate、資料庫移到 RDS，並用 ALB 提供 HTTPS。既有設計與 Terraform 已保留，等日後決定是否遷移。[第二階段設計索引](diagrams/README.md)
 
 ## 目前進度與驗收證據
 
-**M1、M2 已完成本機驗證，M3 正在準備 AWS 部署。** 目前尚未建立專題 AWS 資源。預計於 **2027 年 1 月 23 日**前完成必做驗收。
-
-| 階段 | 已完成的事項 | 直接查看 |
+| 階段 | 目前狀態 | 直接查看 |
 |---|---|---|
-| **M1 本機環境** | 用 Docker Compose 啟動網站與 PostgreSQL，驗證註冊、登入與任務操作。只重建網站容器後，原有任務仍在。 | [M1 驗收圖說（圖 1～3）](docs/M1_M2_TEST_EVIDENCE.md#m1-evidence) |
-| **M2 程式修正與測試** | 發現原程式會接受只含空格或 Tab 的任務標題。用測試重現問題並修正，同一個測試從失敗變成通過。 | [M2 驗收圖說（圖 4～5）](docs/M1_M2_TEST_EVIDENCE.md#m2-evidence) |
-| **M3 AWS 部署準備** | Terraform 設定已通過本機檢查、免費 DNS 已完成基本測試、首版自訂映像已建置並通過人工掃描門檻。 | [部署前檢查](docs/M3_PREFLIGHT_CHECK.md) · [映像掃描紀錄](docs/M3_IMAGE_SCAN.md) |
+| **M1 本機環境** | 已完成。本機 Compose 可啟動網站與資料庫，重建網站容器後原有任務仍在。 | [M1 驗收圖說（圖 1～3）](docs/M1_M2_TEST_EVIDENCE.md#m1-evidence) |
+| **M2 程式修正與測試** | 已完成。修正原程式接受純空白任務標題的問題，同一測試在修正前失敗、修正後通過。 | [M2 驗收圖說（圖 4～5）](docs/M1_M2_TEST_EVIDENCE.md#m2-evidence) |
+| **M3 EC2 部署準備** | EC2 優先的規劃已更新。既有自訂映像已通過本機人工掃描，EC2 實作與 AWS 部署待開始。 | [專題計畫](docs/PROJECT_PLAN.md) · [映像掃描紀錄](docs/M3_IMAGE_SCAN.md) |
+| **M4～M6 發布、維運及交付** | 待完成 CI/CD、監控告警、資料還原、回滾與驗收證據。 | [九項驗收標準](docs/CLASSIC_ACCEPTANCE.md) · [排程與工時](docs/PROJECT_SCHEDULE.md) |
 
-接下來會先審查 Terraform 計畫，建立 AWS 環境並驗證 HTTPS 和資料保留。正式 CI/CD、告警與回滾驗收安排在後續階段。[完整進度與 A～J 驗收表](docs/PROJECT_OVERVIEW.md)
+下一個實作步驟是在本機建立 EC2 專用 Compose 設定，驗證資料卷、啟動順序和備份還原。[目前工作進度](docs/PROJECT_OVERVIEW.md)
 
-## 其他專題文件
+## 專題文件
 
 | 想了解什麼 | 文件 |
 |---|---|
-| 向別人完整介紹專題與排程 | [Word 專題計劃書](AWS_任務管理專題計劃書.docx) |
-| 詳細規格、技術決策與排程 | [專題計畫](docs/PROJECT_PLAN.md) · [M0 技術決策](docs/M0_TECH_DECISIONS.md) · [排程表](docs/PROJECT_SCHEDULE.md) |
+| 對外介紹、技術分工與排程 | [Word 專題計劃書](AWS_任務管理專題計劃書.docx) |
+| 兩階段技術設計與 Terraform state 歸屬 | [專題計畫](docs/PROJECT_PLAN.md) |
+| 展示費用、關站與重建方式 | [成本及資源保留規劃](docs/AWS_DEMO_RESOURCE_PLAN.md) |
 | 本機操作與測試怎麼重做 | [M1 本機環境](docs/M1_LOCAL_SETUP.md) · [M2 測試案例](docs/M2_TEST_CASE.md) |
-| 個人展示環境的費用、關站與重開 | [AWS 展示環境方案](docs/AWS_DEMO_RESOURCE_PLAN.md) |
-| Terraform 設定與部署順序 | [Foundation](docs/M3_STEP2_FOUNDATION.md) · [Runtime](docs/M3_STEP3_RUNTIME.md) · [部署操作手冊](docs/M3_DEPLOYMENT_RUNBOOK.md) |
-| 五張架構與流程圖 | [圖表索引](diagrams/README.md) |
+| 第一階段架構與第二階段參考圖 | [架構圖索引](diagrams/README.md) |

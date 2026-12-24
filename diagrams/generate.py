@@ -1,4 +1,4 @@
-"""Generate the five editable AWS project flowcharts as SVG files."""
+"""Generate the editable AWS project flowcharts as SVG files."""
 
 from html import escape
 from pathlib import Path
@@ -348,10 +348,58 @@ def network():
     d.save('02_network.svg')
 
 
+def classic_ec2():
+    d = Diagram(
+        '第一階段經典架構：單台 EC2',
+        '2027 年 1 月 23 日前完成九項維運驗收  ·  圖為設計，雲端部署待驗證',
+        1920, 1160,
+    )
+    d.text(70, 170, '網站、資料庫與憑證', 'section')
+    d.node(70, 258, 290, 120, '使用者瀏覽器',
+           ['Dynu A 記錄指向 EC2', 'HTTPS 443'], 'gray')
+    d.rect(470, 195, 1380, 255, 'outline', 20)
+    d.text(505, 238, 'AWS 東京 · 公有子網 · EC2 內的 Docker Compose', 'section')
+    d.node(520, 268, 305, 105, 'Caddy', ['HTTPS 與 HTTP 轉址'], 'blue')
+    d.node(960, 268, 305, 105, 'Vikunja', ['應用埠 3456'], 'blue')
+    d.node(1400, 268, 395, 105, 'PostgreSQL 17', ['資料庫埠 5432'], 'green')
+    d.line('M360 318 H520')
+    d.line('M825 318 H960')
+    d.line('M1265 318 H1400')
+    d.text(750, 414, 'SG 公開入站 80／443。應用及資料庫使用容器網路，主機管理使用 SSM。', 'small')
+    d.node(1460, 490, 335, 110, '私有 S3 備份',
+           ['pg_dump 匯出 PostgreSQL', '核對版本與校驗和'], 'green')
+    d.node(545, 490, 800, 110, '獨立加密 EBS',
+           ['PostgreSQL volume 與 Caddy 憑證分開保存', '換機沿用資料卷；掛載驗證通過後才啟動容器'], 'green')
+    d.line('M672 373 V490', 'manage')
+    d.line('M1490 373 V465 H1260 V490', 'manage')
+    d.line('M1630 373 V490', 'manage')
+    d.text(545, 632, 'EBS 快照前停寫並乾淨關閉服務。從備份還原至隔離資料庫並登入查任務。', 'small')
+
+    d.text(70, 702, '發布與維運（依工作流程順序）', 'section')
+    d.node(70, 735, 368, 110, 'GitHub Actions',
+           ['M2 測試、建置、Trivy', '透過 OIDC 取得 AWS 權限'], 'blue')
+    d.node(515, 735, 248, 110, 'Amazon ECR', ['發布映像 digest'], 'blue')
+    d.node(840, 735, 396, 110, 'SSM Run Command',
+           ['Actions 發出指定版本部署命令'], 'gray')
+    d.node(1310, 735, 485, 110, 'EC2 更新與驗證',
+           ['從 ECR 拉取指定 digest', '檢查原任務，失敗時回滾'], 'amber')
+    d.line('M438 790 H515', 'control')
+    d.line('M763 790 H840', 'control')
+    d.line('M1236 790 H1310', 'control')
+    d.text(70, 890, 'CloudWatch 收集日誌與磁碟指標，透過 SNS 告警。AWS Budgets 另監測費用。', 'note')
+
+    d.text(70, 963, 'Terraform 管理歸屬', 'section')
+    d.rect(70, 990, 1725, 115, 'subnet', 14)
+    d.text(95, 1030, 'Bootstrap 建 state bucket；Shared 管 VPC／ECR／預算。', 'note')
+    d.text(95, 1070, 'Classic Data 管 EBS／備份；Classic Runtime 管 EC2／掛載／IAM／監控。各 root 分開保存 state。', 'note')
+    d.save('classic_ec2.svg')
+
+
 if __name__ == '__main__':
     network()
     delivery()
     operations()
     collaboration()
     on_demand_lifecycle()
-    print('Generated five SVG diagrams in', OUT)
+    classic_ec2()
+    print('Generated AWS project SVG diagrams in', OUT)

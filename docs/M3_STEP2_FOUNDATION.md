@@ -1,5 +1,7 @@
 # M3 步驟 2：Foundation Terraform 宣告與審查
 
+> **版本說明。** 第二階段的原 Foundation 基線。目前第一階段先做 EC2，共用資源的歸屬見新計畫。 [EC2 優先專題計畫](PROJECT_PLAN.md)
+
 > 2026-11-30：已寫好本機 Terraform 宣告，`fmt -check`、`validate` 通過；**未執行 `plan`／`apply`，未建立 AWS 資源**。本文件列出程式預計建立的內容，不是 AWS 實測紀錄。
 
 ## 這一層負責什麼

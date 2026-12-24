@@ -1,5 +1,7 @@
 # M3 步驟 3：Runtime Terraform（本機撰寫）
 
+> **版本說明。** 第二階段的原 Runtime 基線。ALB、ECS 和 RDS 保留為進階選做。 [EC2 優先專題計畫](PROJECT_PLAN.md)
+
 > 狀態：已寫入 Runtime 資源宣告並通過本機 `fmt`／`validate`；尚未執行 `terraform plan` 或 `apply`，沒有建立 AWS 資源。以下是**設計與待驗證程序**，不是部署紀錄。
 
 ## 這一層做什麼
