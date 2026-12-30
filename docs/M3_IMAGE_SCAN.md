@@ -1,8 +1,8 @@
 # M3 步驟 6：本機映像建置與人工安全掃描
 
-> 此處的「步驟 6」沿用先前 ECS 優先方案的編號。映像建置與人工掃描紀錄可供 EC2 首次發布參考。現行 EC2 的 M3.6 是最小環境驗證，見 [M3 六個步驟](PROJECT_SCHEDULE.md#m3-六個步驟)。
+> 2026 年 12 月 6 日的本機測試沿用先前 ECS 優先方案的編號。現行 EC2 的首次發布實測見 [M3.5 EC2 首次發布掃描](#m35-ec2-首次發布掃描)。
 
-本步驟只在本機建置與檢查映像；不推送 ECR，不建立 AWS 資源。映像來源是此儲存庫 `app/` 的 Vikunja 原始碼，包含 M2 的任務標題驗證修正。
+2026 年 12 月 6 日先在本機建置、測試與掃描映像。映像來源是此儲存庫 `app/` 的 Vikunja 原始碼，包含 M2 的任務標題驗證修正。
 
 ## 掃描工具與放行條件
 
@@ -51,3 +51,17 @@ docker build --platform linux/amd64 --progress=plain --build-arg RELEASE_VERSION
 原始輸出：`evidence/m3/image-build.log`、`evidence/m3/image-scan-full.log`、`evidence/m3/image-scan-gate.log`。完整 JSON：`.tools/trivy-0.77.0/full-report.json` 與 `gate-report.json`（本機保留、不提交）。
 
 參考：[Trivy 官方安裝說明](https://www.trivy.dev/docs/latest/getting-started/installation/)、[Trivy 掃描設定](https://trivy.dev/docs/latest/configuration/filtering/)、[Go 漏洞 GO-2026-5932](https://pkg.go.dev/vuln/GO-2026-5932)、[Go 漏洞 GO-2026-6859](https://pkg.go.dev/vuln/GO-2026-6859)、[GitHub Advisory CVE-2023-36308](https://github.com/advisories/GHSA-q7pp-wcgr-pffx)。
+
+## M3.5 EC2 首次發布掃描
+
+2026 年 12 月 28 日，更新 Trivy 0.77.0 的漏洞資料庫後重掃舊映像。共發現 6 筆可修補的 HIGH，發布門檻因此拒絕舊映像。建置工具鏈更新至 Go 1.27.5，`golang.org/x/net` 更新至 v0.64.0，並更新其相關相依套件。
+
+| 檢查 | 結果 |
+|---|---|
+| 本機建置 | `linux/amd64`，程式版本 `m35-e3c4d0303820-security`，內含 Go 1.27.5。 |
+| 既有 M2 測試 | `TestTask_Create` 通過，包括空標題和純空白標題。 |
+| Trivy 完整報告 | HIGH／CRITICAL 0 筆，剩 1 筆 LOW（`CVE-2023-36308`）。 |
+| 放行門檻 | 可修補的 HIGH／CRITICAL 為 0，退出碼 `0`。 |
+| ECR 與 EC2 | 私有儲存庫 `aws-todolist/vikunja`，標籤 `m35-407d34f956b89c60`。EC2 實際拉取並啟動同一份映像。 |
+
+發布 digest 為 `sha256:407d34f956b89c60e497aba28e44a1d695993d860446e0cd9bb93cf282f6e55a`。這次已驗證人工掃描及從 ECR 部署的路徑。GitHub Actions 的自動放行與阻擋留待 M4。[首次上線與停機證據](M3_EC2_TERRAFORM.md#m35-首次上線與停機驗證)

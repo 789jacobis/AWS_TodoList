@@ -53,3 +53,7 @@ data "aws_ami" "al2023" {
     values = ["ebs"]
   }
 }
+
+data "aws_ecr_repository" "vikunja" {
+  name = "aws-todolist/vikunja"
+}

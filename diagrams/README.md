@@ -4,7 +4,7 @@
 
 [預覽 PNG](classic_ec2.png) · [可編輯 SVG](classic_ec2.svg) · [專題計畫與 State 歸屬](../docs/PROJECT_PLAN.md) · [九項維運驗收](../docs/CLASSIC_ACCEPTANCE.md)
 
-圖示從瀏覽器到 Caddy、Vikunja、PostgreSQL 的請求路徑，以及資料卷、憑證、備份、部署與監控的分工。目標是 2027 年 1 月 23 日前完成 A1～A9。
+圖示從瀏覽器到 Caddy、Vikunja、PostgreSQL 的請求路徑。M3.5 已驗證 HTTPS、EBS 掛載與首次人工發布。圖中的自動發布、私有 S3 備份與監控屬於後續里程碑。目標是 2027 年 1 月 23 日前完成 A1～A9。[首次上線實測](../docs/M3_EC2_TERRAFORM.md#m35-首次上線與停機驗證)
 
 ## 第二階段選做：既有 ECS／RDS／ALB 設計
 

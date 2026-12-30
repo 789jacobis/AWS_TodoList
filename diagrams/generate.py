@@ -351,7 +351,7 @@ def network():
 def classic_ec2():
     d = Diagram(
         '第一階段經典架構：單台 EC2',
-        '2027 年 1 月 23 日前完成九項維運驗收  ·  圖為設計，雲端部署待驗證',
+        'M3.5 已驗證首次上線  ·  環境按需啟用  ·  2027 年 1 月 23 日前完成九項維運驗收',
         1920, 1160,
     )
     d.text(70, 170, '網站、資料庫與憑證', 'section')
@@ -366,7 +366,7 @@ def classic_ec2():
     d.line('M825 318 H960')
     d.line('M1265 318 H1400')
     d.text(750, 414, 'SG 公開入站 80／443。應用及資料庫使用容器網路，主機管理使用 SSM。', 'small')
-    d.node(1460, 490, 335, 110, '私有 S3 備份',
+    d.node(1460, 490, 335, 110, '私有 S3 備份（待建）',
            ['pg_dump 匯出 PostgreSQL', '核對版本與校驗和'], 'green')
     d.node(545, 490, 800, 110, '獨立加密 EBS',
            ['PostgreSQL volume 與 Caddy 憑證分開保存', '換機沿用資料卷；掛載驗證通過後才啟動容器'], 'green')
@@ -375,7 +375,7 @@ def classic_ec2():
     d.line('M1630 373 V490', 'manage')
     d.text(545, 632, 'EBS 快照前停寫並乾淨關閉服務。從備份還原至隔離資料庫並登入查任務。', 'small')
 
-    d.text(70, 702, '發布與維運（依工作流程順序）', 'section')
+    d.text(70, 702, 'M4 自動發布與 M5 維運規劃', 'section')
     d.node(70, 735, 368, 110, 'GitHub Actions',
            ['M2 測試、建置、Trivy', '透過 OIDC 取得 AWS 權限'], 'blue')
     d.node(515, 735, 248, 110, 'Amazon ECR', ['發布映像 digest'], 'blue')

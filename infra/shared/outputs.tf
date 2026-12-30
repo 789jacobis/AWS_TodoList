@@ -12,3 +12,8 @@ output "classic_availability_zone" {
   description = "Availability Zone used by the classic subnet."
   value       = aws_subnet.classic_public.availability_zone
 }
+
+output "vikunja_repository_url" {
+  description = "Shared private ECR repository for published Vikunja images."
+  value       = aws_ecr_repository.vikunja.repository_url
+}

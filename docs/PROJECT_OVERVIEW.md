@@ -1,6 +1,6 @@
 # 專題總覽與進度追蹤
 
-**第一階段採 EC2 經典架構，目標在 2027 年 1 月 23 日前完成 A1～A9。** M1、M2 已完成，M3 已完成前三個步驟，下一步待審查與授權。既有 ECS／RDS／ALB 設計保留作第二階段選做基線。AWS 專題資源尚未建立。
+**第一階段採 EC2 經典架構，目標在 2027 年 1 月 23 日前完成 A1～A9。** 截至 2026 年 12 月 28 日，M1、M2 與 M3.1～M3.5 已完成。AWS 展示環境已停機，下次開站進行 M3.6。既有 ECS／RDS／ALB 設計保留作第二階段選做基線。
 
 - [專題計畫](PROJECT_PLAN.md) · [九項維運驗收](CLASSIC_ACCEPTANCE.md) · [排程](PROJECT_SCHEDULE.md) · [成本與資源保留](AWS_DEMO_RESOURCE_PLAN.md)
 - [第一階段架構與第二階段參考](../diagrams/README.md) · [M1／M2 驗收圖說](M1_M2_TEST_EVIDENCE.md)
@@ -12,7 +12,7 @@
 | M0 方案定案 | 已更新為 EC2 優先、進階遷移選做 | [專題計畫與 State 歸屬](PROJECT_PLAN.md) |
 | M1 本機基線 | 已完成本機驗收 | 網站與 PostgreSQL 可由 Compose 啟動，重建應用容器後任務仍在。[M1 圖說](M1_M2_TEST_EVIDENCE.md#m1-evidence) |
 | M2 自動化測試 | 已完成本機驗收 | 純空白任務標題測試在修正前失敗、修正後通過。[M2 圖說](M1_M2_TEST_EVIDENCE.md#m2-evidence) |
-| M3 EC2 部署 | M3.1～M3.3 已完成，含本機驗證、Terraform 宣告及 AWS 前置預覽 | 目前停在 M3.4 審查與授權。之後完成主機設定、公網 HTTPS 及重啟查原任務。[六步狀態](PROJECT_SCHEDULE.md#m3-六個步驟) |
+| M3 EC2 部署 | M3.5 已首次上線並驗證 HTTPS、健康檢查及停機 | M3.6 待驗證雲端登入、任務操作及重啟後資料。[上線與停機證據](M3_EC2_TERRAFORM.md#m35-首次上線與停機驗證) |
 | M4 正式發布流程 | 待開始 | 測試失敗阻擋、Trivy 報告、ECR digest 和 EC2 部署前後紀錄 |
 | M5 維運及復原 | 待開始 | 告警及 SNS、隔離還原、EC2 換機、憑證沿用與失敗版本回滾 |
 | M6 專題交付 | 規劃文件已更新，實作證據待補 | A1～A9 全數通過，附測試圖說、部署與回復紀錄及費用 |
@@ -24,19 +24,19 @@
 
 | 編號 | 驗收 | 狀態 |
 |---|---|---|
-| A1 | 網站、HTTPS、登入及任務 | 本機登入及任務操作已驗證，公網 HTTPS 待驗證 |
-| A2 | PostgreSQL 較慢時的啟動順序 | EC2 專用 Compose 的本機延遲演練通過，待核對 AWS 部署 |
-| A3 | 容器、主機重啟／替換後資料與憑證 | 本機重建後資料與憑證保留、缺卷拒絕啟動已驗證，EC2 換機及 EBS 待驗證 |
+| A1 | 網站、HTTPS、登入及任務 | 公網憑證、HTTP 轉址與健康端點已驗證。雲端登入與任務操作待 M3.6 |
+| A2 | PostgreSQL 較慢時的啟動順序 | 本機已通過延遲演練。EC2 首次開站已觀察到 PostgreSQL 就緒後才啟動 Vikunja |
+| A3 | 容器、主機重啟／替換後資料與憑證 | 本機資料與憑證保留、缺卷防護，以及 EC2 開機自動掛載已驗證。帶任務重啟及換機仍待驗證 |
 | A4 | 測試失敗阻擋並在修復後發布 | 本機 M2 紅綠測試完成，GitHub Actions 阻擋與發布待驗證 |
-| A5 | 實際映像通過安全門檻 | 首版人工掃描完成，自動放行及阻擋待驗證 |
+| A5 | 實際映像通過安全門檻 | 舊映像在人工掃描被攔下。修補後重掃通過，已部署同一 digest。自動放行與阻擋待 M4 |
 | A6 | 失敗發布與相容版本回滾 | 待開始 |
 | A7 | PostgreSQL 備份與隔離還原 | 本機備份與隔離還原通過，S3 備份與 EBS 快照待驗證 |
 | A8 | CloudWatch／SNS 與預算 | 專題驗收待開始 |
-| A9 | Terraform、網路界線與資料保留 | Bootstrap／Shared 已做初步預覽，Data／Runtime 已模擬。正式部署與清理驗證待進行 |
+| A9 | Terraform、網路界線與資料保留 | 四層已部署，已核對 State、網路、SSM、EBS 掛接及停機保留。清理計畫與換機重建待驗證 |
 
 ## 下一個實作步驟
 
-在 M3.4 審查 Bootstrap 的 5 項新增。獲准後依序進行各層正式 Plan 和部署。M0～M6 的完成條件及 M3 六步見[專題排程](PROJECT_SCHEDULE.md)。
+M3.6 先重開 EC2、核對 EBS 掛載並更新 Dynu，恢復 HTTPS。接著用測試帳號登入並建立任務，重啟後核對原任務與憑證，保留實測證據。[上線與停機證據](M3_EC2_TERRAFORM.md#m35-首次上線與停機驗證)
 
 ## 歷史決策與變更
 
@@ -68,6 +68,11 @@
 | 2026-12-02 | 取得 Dynu 免費名稱，使用保留測試位址建立 A 記錄；網站及底線開頭 CNAME 經公開 DNS 查證後停用 | [M3 部署前檢查](M3_PREFLIGHT_CHECK.md)；未建立 AWS 資源，正式 ACM／HTTPS 未驗證 |
 | 2026-12-02 | 撰寫 M3 部署、驗證、清理的操作順序與停止條件；標出首次刪除 RDS 前隔離還原程序尚待完成 | [M3 部署操作手冊](M3_DEPLOYMENT_RUNBOOK.md)；未執行 plan／apply，未建立 AWS 資源 |
 | 2026-12-06 | 建置首版自訂 Vikunja 映像，確認可啟動，使用 Trivy 完成人工掃描 | [M3 映像掃描紀錄](M3_IMAGE_SCAN.md)；可修補的 HIGH／CRITICAL 為 0，尚未推送 ECR 或建立 AWS 資源 |
+| 2026-12-27 | 建立並驗證 Bootstrap，使用其 S3 backend 執行 Shared 正式 Plan | [M3.4 紀錄](M3_EC2_TERRAFORM.md#m34-bootstrap-與-shared-plan)。Shared 規劃新增 6 項，尚未執行 Shared Apply |
+| 2026-12-27 | 部署並驗證 Shared 網路，用真實子網執行 Data 正式 Plan | [Shared 與 Data 紀錄](M3_EC2_TERRAFORM.md#m34-shared-部署與-data-plan)。Data 規劃新增 1 顆 EBS，未執行 Data Apply |
+| 2026-12-27 | 部署並驗證 Data 資料碟，用真實子網、資料碟及 AMI 執行 Runtime 正式 Plan | [Data 與 Runtime 紀錄](M3_EC2_TERRAFORM.md#m34-data-部署與-runtime-plan)。Runtime 規劃新增 10 項，未執行 Runtime Apply |
+| 2026-12-27 | 部署 Runtime，查驗 EC2、網路、資料碟掛接及 SSM 狀態 | [Runtime 驗證](M3_EC2_TERRAFORM.md#m34-runtime-驗證與-m35-上線順序)。主機設定和網站上線留在 M3.5 |
+| 2026-12-28 | 完成原資料碟持久掛載、Docker 安裝、映像修補與首度部署，當天驗證後停機 | [資料碟與首次部署實測](M3_EC2_TERRAFORM.md#m35-資料碟查驗) · [發布掃描](M3_IMAGE_SCAN.md#m35-ec2-首次發布掃描) |
 
 ### 每次更新的最小流程
 

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1160" viewBox="0 0 1920 1160" role="img">
-<title>第一階段經典架構：單台 EC2</title><desc>2027 年 1 月 23 日前完成九項維運驗收  ·  圖為設計，雲端部署待驗證</desc>
+<title>第一階段經典架構：單台 EC2</title><desc>M3.5 已驗證首次上線  ·  環境按需啟用  ·  2027 年 1 月 23 日前完成九項維運驗收</desc>
 <defs>
 <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1 1 L11 6 L1 11 Z" fill="#315d7a"/></marker>
 <marker id="purple-arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1 1 L11 6 L1 11 Z" fill="#65569b"/></marker>
@@ -27,7 +27,7 @@
   .optional { fill: none; stroke: #8b9cab; stroke-width: 3; stroke-dasharray: 10 8; marker-end: url(#gray-arrow); }
 </style></defs><rect width="1920" height="1160" fill="white"/>
 <text x="70" y="65" class="title">第一階段經典架構：單台 EC2</text>
-<text x="70" y="103" class="subtitle">2027 年 1 月 23 日前完成九項維運驗收  ·  圖為設計，雲端部署待驗證</text>
+<text x="70" y="103" class="subtitle">M3.5 已驗證首次上線  ·  環境按需啟用  ·  2027 年 1 月 23 日前完成九項維運驗收</text>
 <text x="70" y="170" class="section" text-anchor="start">網站、資料庫與憑證</text>
 <rect x="70" y="258" width="290" height="120" rx="15" class="node gray"/>
 <text x="215.0" y="294.0" class="node-title" text-anchor="middle">使用者瀏覽器</text>
@@ -49,7 +49,7 @@
 <path d="M1265 318 H1400" class="data"/>
 <text x="750" y="414" class="small" text-anchor="start">SG 公開入站 80／443。應用及資料庫使用容器網路，主機管理使用 SSM。</text>
 <rect x="1460" y="490" width="335" height="110" rx="15" class="node green"/>
-<text x="1627.5" y="521.0" class="node-title" text-anchor="middle">私有 S3 備份</text>
+<text x="1627.5" y="521.0" class="node-title" text-anchor="middle">私有 S3 備份（待建）</text>
 <text x="1627.5" y="553.0" class="node-body" text-anchor="middle">pg_dump 匯出 PostgreSQL</text>
 <text x="1627.5" y="579.0" class="node-body" text-anchor="middle">核對版本與校驗和</text>
 <rect x="545" y="490" width="800" height="110" rx="15" class="node green"/>
@@ -60,7 +60,7 @@
 <path d="M1490 373 V465 H1260 V490" class="manage"/>
 <path d="M1630 373 V490" class="manage"/>
 <text x="545" y="632" class="small" text-anchor="start">EBS 快照前停寫並乾淨關閉服務。從備份還原至隔離資料庫並登入查任務。</text>
-<text x="70" y="702" class="section" text-anchor="start">發布與維運（依工作流程順序）</text>
+<text x="70" y="702" class="section" text-anchor="start">M4 自動發布與 M5 維運規劃</text>
 <rect x="70" y="735" width="368" height="110" rx="15" class="node blue"/>
 <text x="254.0" y="766.0" class="node-title" text-anchor="middle">GitHub Actions</text>
 <text x="254.0" y="798.0" class="node-body" text-anchor="middle">M2 測試、建置、Trivy</text>

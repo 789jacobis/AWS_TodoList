@@ -17,6 +17,7 @@ OUT = ROOT / "AWS_任務管理專題計劃書.docx"
 DIAGRAMS = ROOT / "diagrams"
 REPOSITORY = "https://github.com/789jacobis/AWS_TodoList"
 EVIDENCE = REPOSITORY + "/blob/main/docs/M1_M2_TEST_EVIDENCE.md"
+EC2_EVIDENCE = REPOSITORY + "/blob/main/docs/M3_EC2_TERRAFORM.md#m35-首次上線與停機驗證"
 CHAPTERS = (
     "專題簡介與交付目標",
     "專題從頭到尾怎麼做",
@@ -234,7 +235,7 @@ table(doc, headers, milestones, [1.93, 4.82], 10.5)
 
 setup_section(doc.add_section(WD_SECTION_START.NEW_PAGE), landscape=True)
 chapter(doc, 3)
-para(doc, "M1、M2 已完成本機驗證。M3 已完成本機測試、部署設定與 AWS 前置預覽，目前停在 M3.4 的審查與授權。專題的 AWS 資源尚未建立。")
+para(doc, "截至 2026 年 12 月 28 日，M1、M2 已完成本機驗證，M3.5 已在 AWS 首次上線。已驗證加密資料碟自動掛載、掃描合格的映像部署，以及公網 HTTPS 和健康檢查。展示後已停止 EC2，並保留資料碟。")
 p = para(doc, "M1 已驗證重建網站容器後任務仍在。")
 link(p, "查看 M1 驗收圖說", EVIDENCE + "#m1-evidence")
 p = para(doc, "M2 已修正系統接受純空白任務標題的問題，並用同一項測試記錄修正前失敗、修正後通過。")
@@ -242,7 +243,8 @@ link(p, "查看 M2 驗收圖說", EVIDENCE + "#m2-evidence")
 heading(doc, "M3 首次部署的六個步驟", 2)
 headers, rows = read_table("docs/PROJECT_SCHEDULE.md", "步驟")
 table(doc, headers, rows, [2.22, 5.78, 1.90], 10.5)
-para(doc, "下一步先審查 Bootstrap 的新增清單。Terraform Plan 是部署前的資源變更預覽。建好保存部署狀態的 S3 bucket 後，才依序取得子網及資料碟 ID，完成後續各層的正式 Plan。")
+p = para(doc, "下一步是 M3.6。重新開站後，以測試帳號登入並建立任務，重啟後核對原任務與憑證。")
+link(p, "查看 M3.5 上線與停機紀錄", EC2_EVIDENCE)
 
 setup_section(doc.add_section(WD_SECTION_START.NEW_PAGE), landscape=True)
 chapter(doc, 4)
@@ -261,16 +263,16 @@ para(doc, "第一階段架構總覽", "Caption")
 setup_section(doc.add_section(WD_SECTION_START.NEW_PAGE), landscape=True)
 heading(doc, "網路、發布與故障復原", 2)
 para(doc, "公開網路只接受網站用的 80／443，資料庫透過容器內部網路連線。主機管理走 AWS Systems Manager（SSM），資料庫密碼和應用簽章金鑰由 SSM SecureString 保存。")
-para(doc, "首次上線由操作者部署已掃描的版本。進入 M4 後，GitHub Actions 執行測試與 Trivy 掃描，通過才將映像推到 Amazon ECR。再透過 OIDC 取得短期 AWS 權限，用限定的 SSM 部署指令發布同一個映像版本，以 digest 核對部署內容。")
-para(doc, "PostgreSQL 資料與 Caddy 憑證分別放在獨立的加密 EBS 資料碟上。啟動時先驗證資料碟，缺卷時停止啟動。同一個可用區換機可掛回原資料碟。上線期間每日用 pg_dump 備份到私有 S3，驗證檔案與校驗和，並以隔離資料庫還原。製作磁碟快照前先停寫、乾淨關閉服務。")
-para(doc, "CloudWatch 收集日誌與指標，異常時透過 SNS 通知，費用另由 AWS Budgets 追蹤。發布後檢查網站與原任務。若功能失敗，先確認舊版與資料庫相容，再回到前一個可用版本。")
+para(doc, "首次上線已由操作者部署通過 Trivy 掃描的映像。M4 將由 GitHub Actions 執行自動測試與掃描，通過才推到 Amazon ECR，再透過 OIDC 取得短期 AWS 權限，用 SSM 發布同一份映像。")
+para(doc, "PostgreSQL 資料與 Caddy 憑證分存在同一顆加密資料碟的不同目錄。啟動前先驗證掛載。同一可用區換機時可掛回原碟。M5 將用 pg_dump 備份至私有 S3，並在隔離資料庫演練還原。製作磁碟快照前先停寫、正常關閉服務。")
+para(doc, "M5 將使用 CloudWatch 與 SNS 驗證異常通知，並核對 AWS Budgets 的費用門檻。發布後會檢查網站與原任務。若功能失敗，先確認舊版與資料庫相容，再回到前一個可用版本。")
 heading(doc, "Terraform 如何分管 AWS 資源", 2)
 para(doc, "Terraform 用 State 記錄自己管理的資源。各層保存獨立的 State，讓主機換機時能保留原資料碟。")
 table(doc, ["管理層", "第一階段負責的資源"], [
     ("Bootstrap", "保存 Terraform State 的 S3 bucket。Bootstrap 的 State 另在本機妥善保存。"),
-    ("Shared", "網路與路由，共用的 ECR 映像儲存庫及專題預算。"),
-    ("Classic Data", "保留的 EBS 資料碟與私有 S3 備份空間。"),
-    ("Classic Runtime", "EC2、資料碟掛接、網路防火牆規則、IAM 權限、SSM 部署與監控。"),
+    ("Shared", "網路、路由及共用 ECR 已部署。專題預算待設定。"),
+    ("Classic Data", "EBS 資料碟已部署。私有 S3 備份空間待建立。"),
+    ("Classic Runtime", "已部署 EC2、資料碟掛接、網路規則、IAM 及 SSM 管理。自動部署與監控待實作。"),
 ], [2.10, 7.80], 10.5)
 
 setup_section(doc.add_section(WD_SECTION_START.NEW_PAGE), landscape=True)
@@ -282,7 +284,7 @@ heading(doc, "展示費用", 2)
 para(doc, "以東京區 t3.small、開機期間的動態 IPv4 和整月保留 36 GiB EBS 估算。金額未扣贈送額度，另計 S3、快照、監控、映像儲存和流量。")
 headers, rows = read_table("docs/AWS_DEMO_RESOURCE_PLAN.md", "每月上線時間")
 table(doc, headers[:2], [row[:2] for row in rows], [2.51, 7.39], 9.5)
-para(doc, "展示後先核對備份，再停止服務和 EC2，保留資料碟供下次開站。")
+para(doc, "展示後已正常關閉服務與 EC2，保留資料碟、映像、機密與部署狀態。若整月停機，兩顆 EBS 合計約 US$3.46，其他儲存用量另計。")
 heading(doc, "交付物與閱讀入口", 2)
 p = para(doc, "交付網站展示、架構圖、Terraform 設定、GitHub Actions 流程、A1～A9 驗收證據，以及操作、停機和成本紀錄。可先看專案首頁，再依驗收項目查證。")
 link(p, "開啟 GitHub README", REPOSITORY + "#readme")

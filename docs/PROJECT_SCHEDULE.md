@@ -23,11 +23,11 @@
 | M3.1 本機驗證 | EC2 專用 Compose 通過資料庫等待、資料與憑證保留、缺卷阻擋及隔離還原。 | 已完成 |
 | M3.2 Terraform 宣告 | 撰寫網路、EBS 和 EC2 三層，核對 State 歸屬並通過本機驗證。 | 已完成 |
 | M3.3 AWS 核對及 Plan 預覽 | 核對帳戶、State bucket、東京 AZ 和 AMI。Bootstrap／Shared 做預覽，Data／Runtime 做模擬。 | 已完成前置預覽 |
-| M3.4 逐層建立 AWS 基礎 | 經核准後，按 Bootstrap → Shared → Data → Runtime 順序審查各層 Plan 並部署。建立前一層取得真實 ID，再跑依賴它的正式 Plan。 | 下一步，待審查及授權 |
-| M3.5 主機設定與首次上線 | 用 SSM 管理，安裝 Docker，辨識並掛載 EBS，設定機密。準備 ECR 及拉取權限，首次人工上傳已掃描映像並啟動 Compose。驗證 DNS 與 Caddy 公網 HTTPS。 | 待開始 |
-| M3.6 最小環境驗證與交接 | 透過 HTTPS 登入、建立任務，重啟後查原任務，記錄 SSM、EBS、HTTPS 及停機證據。 | 待開始 |
+| M3.4 逐層建立 AWS 基礎 | 經核准後，按 Bootstrap → Shared → Data → Runtime 順序審查各層 Plan 並部署。建立前一層取得真實 ID，再跑依賴它的正式 Plan。 | 已完成，EC2、Security Group、SSM 狀態與資料碟掛接已核對 |
+| M3.5 主機設定與首次上線 | 掛載 EBS，安裝 Docker，設定 SSM 機密與 ECR 拉取權限。部署經掃描的映像，驗證 DNS、公網 HTTPS 與健康端點。 | 已完成。公開自行註冊關閉，展示後已停機 |
+| M3.6 最小環境驗證與交接 | 重新開站，透過 HTTPS 登入並建立任務，重啟後核對原任務與憑證，整理驗證紀錄。 | 下一步 |
 
-目前 AWS 資源尚未建立。M3.3 的 Bootstrap 和 Shared 預覽使用空白本機 State。正式 Shared Plan 需等 State bucket，正式 Data Plan 需等子網 ID，正式 Runtime Plan 還需 EBS ID。舊 ECS 方案的文件另有早期步驟編號，現行 EC2 進度以本表的 M3.1～M3.6 為準。[本機驗收](M3_EC2_LOCAL_EVIDENCE.md) · [Terraform 資源](M3_EC2_TERRAFORM.md)
+2026 年 12 月 28 日完成首次公網上線驗證並停止 EC2。下次開站前要用新的公有 IPv4 更新 Dynu。進階 ECS 方案的部署紀錄沿用原有步驟編號。第一階段的進度以本表為準。[M3.5 上線與停機證據](M3_EC2_TERRAFORM.md#m35-首次上線與停機驗證)
 
 ## 日期與工時
 

@@ -1,6 +1,6 @@
 # AWS 展示環境成本與資源保留
 
-本文件以東京 `ap-northeast-1`、每月約 20 小時展示的第一階段為準。估算含稅前美元，未扣贈送額度，使用既有評估的公開單價，首部署前以 AWS Billing 和當期價目複核。
+本文件以東京 `ap-northeast-1`、每月約 20 小時展示的第一階段為準。估算為稅前美元，未扣贈送額度。2026 年 12 月已依實際部署規格及 AWS 官方單價核對，實際費用以 AWS Billing 為準。
 
 ## 第一階段試算
 
@@ -21,6 +21,8 @@
 若使用 Elastic IP，關站期間保留的 IPv4 仍會計費。每月 20 小時情境約增加 US$3.55。初期沿用動態 IPv4 手動更新 Dynu A 記錄。若 EC2 改用 `t3.medium`，以每小時約多 US$0.0272 重新估算。[東京區 EC2 區域單價](https://instances.usage.ai/aws/ec2/region/ap-northeast-1) · [AWS EBS 定價](https://aws.amazon.com/ebs/pricing/) · [AWS 公有 IPv4 定價](https://aws.amazon.com/vpc/pricing/)
 
 ## 關站、重啟與長期清理
+
+2026 年 12 月 28 日已完成首次停機，確認 PostgreSQL 正常關閉、EC2 為 `stopped`，動態公有 IPv4 已釋放。兩顆 EBS 仍掛接，ECR 映像、SSM 機密及 S3 State 保留。若整月停機，36 GiB EBS 約 US$3.46，ECR 與 S3 的儲存及請求另計。Dynu 已暫時指向保留測試位址。[停機驗證](M3_EC2_TERRAFORM.md#m35-首次上線與停機驗證)
 
 - **上線前**。核對帳戶、Tokyo Region、贈送額度、適用服務及到期日。確認專題 AWS Budget 門檻與通知接收人，並記錄展示和排錯的預計時數。預算通知有更新延遲，用實際停機與資源清單控費。
 - **日常關站**。停止應用寫入、核對最新的 PostgreSQL 備份可查，再乾淨停止服務與 EC2。保留加密 EBS、Caddy 憑證資料、私有備份、可用映像、必要 SSM 機密與 Terraform state。EC2 停機後 EBS、快照及保留的服務仍可能計費。
